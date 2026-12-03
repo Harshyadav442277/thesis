@@ -4,7 +4,7 @@ A tripwire for an investment thesis, with receipts. You write down why you hold 
 checkable assumptions. Thesis buys evidence for each one through Telegraph, applies fixed rules, and tells you
 only when a status changes. It uses no language model. Telegraph testnet, test USDC on Ethereum Sepolia.
 
-- Live page (a snapshot of real testnet purchases): https://thesis-tripwire.vercel.app
+- Live page (a snapshot of real testnet purchases): https://thesis-tripwire-next.vercel.app
 - The app, its quick start, architecture and limits: [apps/thesis/](apps/thesis/README.md)
 - Purchase records from the live runs: [apps/thesis/evidence/](apps/thesis/evidence/)
 - What is unproven: [apps/thesis/GAPS.md](apps/thesis/GAPS.md)

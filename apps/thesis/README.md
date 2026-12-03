@@ -6,7 +6,7 @@ you only when a status changes. It is not an analyst and uses no language model.
 
 **Network: Telegraph testnet (devnode), test USDC on Ethereum Sepolia.**
 
-**Live page:** https://thesis-tripwire.vercel.app (a snapshot of real testnet purchases).
+**Live page:** https://thesis-tripwire-next.vercel.app (a snapshot of real testnet purchases).
 
 **State of this build (2026-12-01):** run live on testnet for Apple and Microsoft, including one routed second
 source, and once as a scheduled job inside OpenClaw. Records: [evidence/](evidence/). What is unproven:
