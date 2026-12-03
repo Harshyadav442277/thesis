@@ -246,7 +246,7 @@ It sits in the session transcript. The agent wrote it to no file and did not use
 
 ## 2026-12-01 13:01 UTC: hosted copy live
 
-https://thesis-tripwire.vercel.app — static, on Vercel. Checked: pages,
+The first hosted copy (old design, removed 2026-12-04) — static, on Vercel. Checked: pages,
 data and sounds return 200 without sign-in; `/.env.local` returns 404; live and demo views render with no console
 errors. It is a snapshot: it does not update and cannot buy. The three sound files are now public; their licence
 is still unknown.
