@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "ts": 1796115250871,
+      "jobId": "f2d2d2e6-cb6b-4e6e-86de-21994d3be287",
+      "action": "finished",
+      "status": "ok",
+      "completionStatus": "succeeded",
+      "summary": "THESIS Apple: quality compounder — baseline, 3 assumptions [Telegraph testnet, test USDC]\n• AAPL holds above $300: HOLDING\n  $354.00 vs floor $300.00. Sources: Nightshift US Equity Quotes #914003 sig 0x8da2…\n• No new 8-K since 2026-11-01: WEAKENING\n  2 8-K filing(s) to review: 2026-11-09 https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/ef20085077_8k.htm; 2026-11-02 https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm. Sources: Counterproof SEC Filing Monitor #731003 sig 0x4210…\n• Market cap stays above $4.5T: HOLDING\n  $5.144T vs floor $4.500T. Sources: VeriReceipt Deterministic Oracle #774921 sig 0xca8d…\nCounted against caps: this run $0.03 · thesis $0.03 of $2.00 · receipts: thesis receipts <repo>/apps/thesis/theses/aapl.openclaw.json --live",
+      "runId": "cron-request.65ee8aff-0021-485d-946e-e8d264579892",
+      "diagnostics": {
+        "summary": "THESIS Apple: quality compounder — baseline, 3 assumptions [Telegraph testnet, test USDC]\n• AAPL holds above $300: HOLDING\n  $354.00 vs floor $300.00. Sources: Nightshift US Equity Quotes #914003 sig 0x8da2…\n• No new 8-K since 2026-11-01: WEAKENING\n  2 8-K filing(s) to review: 2026-11-09 https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/ef20085077_8k.htm; 2026-11-02 https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm. Sources: Counterproof SEC Filing Monitor #731003 sig 0x4210…\n• Market cap stays above $4.5T: HOLDING\n  $5.144T vs floor $4.500T. Sources: VeriReceipt Deterministic Oracle #774921 sig 0xca8d…\nCounted against caps: this run $0.03 · thesis $0.03 of $2.00 · receipts: thesis receipts <repo>/apps/thesis/theses/aapl.openclaw.json --live",
+        "entries": [
+          {
+            "ts": 1796115250870,
+            "source": "exec",
+            "severity": "info",
+            "message": "command ok: \"node\" \"<repo>/apps/thesis/bin/thesis.mjs\" \"run\" \"<repo>/apps/thesis/theses/aapl.openclaw.json\" \"--live\" \"--openclaw\"",
+            "exitCode": 0
+          }
+        ]
+      },
+      "runAtMs": 1796115194296,
+      "durationMs": 56575,
+      "nextRunAtMs": 1796136787083,
+      "deliveryStatus": "not-requested",
+      "delivery": {
+        "intended": {
+          "channel": "last",
+          "source": "explicit"
+        }
+      },
+      "jobName": "thesis-aapl",
+      "tsIso": "2026-12-01T14:24:10.871+05:30",
+      "runAtIso": "2026-12-01T14:23:14.296+05:30",
+      "nextRunAtIso": "2026-12-01T20:23:07.083+05:30"
+    }
+  ],
+  "total": 1,
+  "offset": 0,
+  "limit": 50,
+  "hasMore": false,
+  "nextOffset": null
+}

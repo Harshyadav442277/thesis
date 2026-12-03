@@ -1,0 +1,21 @@
+{
+  "_fixture": "NOT TELEGRAPH EVIDENCE",
+  "_shape": "from docs",
+  "result": {
+    "miner_id": "914003",
+    "miner_name": "nightshift-stock",
+    "intent": "STOCK_PRICE_US_EQUITY",
+    "result_shape": "intent",
+    "result": {
+      "symbol": "AAPL",
+      "price_usd": 290
+    },
+    "cost_usd": 0.01,
+    "signal_hash": "FIXTURE-8",
+    "field_status": {
+      "symbol": "ok",
+      "price_usd": "ok"
+    }
+  },
+  "receipt": {}
+}

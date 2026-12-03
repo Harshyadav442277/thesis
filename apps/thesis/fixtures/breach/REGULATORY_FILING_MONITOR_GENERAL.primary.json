@@ -1,0 +1,27 @@
+{
+  "_fixture": "NOT TELEGRAPH EVIDENCE",
+  "_shape": "from docs",
+  "result": {
+    "miner_id": "731003",
+    "miner_name": "counterproof-filing-monitor",
+    "intent": "REGULATORY_FILING_MONITOR_GENERAL",
+    "result_shape": "intent",
+    "result": {
+      "filing_count": 1,
+      "filings": [
+        "FIXTURE COMPANY 8-K filed 2026-11-20"
+      ],
+      "urls": [
+        "https://www.sec.gov/Archives/edgar/data/320193/000000000026000001/fixture.htm"
+      ]
+    },
+    "cost_usd": 0.01,
+    "signal_hash": "FIXTURE-6",
+    "field_status": {
+      "filing_count": "ok",
+      "filings": "ok",
+      "urls": "ok"
+    }
+  },
+  "receipt": {}
+}

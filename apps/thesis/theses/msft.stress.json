@@ -1,0 +1,30 @@
+{
+  "id": "msft-stress",
+  "name": "Microsoft (alert test: floor set at $10,000)",
+  "company": { "name": "Microsoft Corporation", "ticker": "MSFT", "cik": "0000789019" },
+  "cadence_minutes": 360,
+  "budget": { "per_run_usd": 0.6, "total_usd": 2.0 },
+  "assumptions": [
+    {
+      "id": "price-floor",
+      "text": "MSFT holds above $10,000 (set to fail)",
+      "type": "price_floor",
+      "threshold_usd": 10000,
+      "warn_pct": 5
+    },
+    {
+      "id": "no-new-8k",
+      "text": "No new 8-K since 2026-11-01",
+      "type": "no_new_filing",
+      "form": "8-K",
+      "since": "2026-11-01"
+    },
+    {
+      "id": "mcap-floor",
+      "text": "Market cap stays above $1T",
+      "type": "market_cap_floor",
+      "threshold_usd": 1000000000000,
+      "warn_pct": 5
+    }
+  ]
+}

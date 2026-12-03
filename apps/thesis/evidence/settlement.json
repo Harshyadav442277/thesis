@@ -1,0 +1,20 @@
+{
+  "readAt": "2026-12-01T17:35:00Z",
+  "source": "eth-sepolia.blockscout.com, transactions to the Telegraph contract 0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+  "network": "Ethereum Sepolia (testnet)",
+  "payer": "0xa27b61ca4377dbda503cfd941f08b4161bb0e3b9",
+  "deposit": {
+    "tx": "0xaed4523dca9572d6ec6e386dd7214ce9b2df36ac880be5637000493ca7cf698f",
+    "at": "2026-12-01T08:40:24Z",
+    "amountUsd": 5,
+    "from": "0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e",
+    "call": "depositUSDCFor"
+  },
+  "epochs": {
+    "93": {
+      "tx": "0x2b9eb38ab29e266eb0e4207178c69c68a8cd84ab2858ea0d2500e2595eaca466",
+      "at": "2026-12-01T11:07:12Z",
+      "call": "submitEpoch"
+    }
+  }
+}

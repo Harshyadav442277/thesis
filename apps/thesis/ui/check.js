@@ -1,0 +1,138 @@
+// One check: buy each reason's answer with a wallet signature, apply the shared rules, ask for a second
+// opinion on bad news about a number. No DOM and no globals; the rules arrive as `lib`.
+import { authorize, envelope, MAX_UUSDC, randomNonce, readQuote } from "./pay.js";
+
+export const RELATED = ["4433", "1900999000"];
+
+const SECOND = new Set(["price_floor", "market_cap_floor"]);
+const ADVERSE = new Set(["broken", "weakening"]);
+
+/** Purchases always made, and the most that can be made if every number is bad news. */
+export function purchaseCount(thesis) {
+  const first = thesis.assumptions.length;
+  return { first, most: first + thesis.assumptions.filter((a) => SECOND.has(a.type)).length };
+}
+
+export const worstCostUnits = (thesis) => purchaseCount(thesis).most * MAX_UUSDC;
+
+/** Ends the whole run: no further signature should be asked for. */
+export class Stop extends Error {}
+
+/**
+ * One purchase. Asked for a price, signed once, sent once; never retried.
+ * @param {{plan, signer: {address: string, sign: Function}, post: Function, lib, onSigned: Function, now?: Function}} ctx
+ */
+export async function buy({ plan, signer, post, lib, onSigned, now = Date.now }) {
+  const minerId = plan.route.kind === "direct" ? plan.route.minerId : null;
+  const ask = { minerId, intent: plan.intent, params: plan.params };
+  const why = (reply) => lib.errorText(reply.body) ?? `HTTP ${reply.status}`;
+
+  const offer = await post(ask);
+  if (offer.status !== 402) throw new Error(`No price from the node: ${why(offer)}`);
+  const { message, authorization } = authorize(readQuote(offer.body, minerId), signer.address, now(), randomNonce());
+  let signature;
+  try {
+    signature = await signer.sign(message);
+  } catch (err) {
+    throw new Stop(`Signature not given: ${err.message ?? "the wallet refused"}`);
+  }
+
+  const record = {
+    key: authorization.nonce, at: new Date(now()).toISOString(), role: plan.role, intent: plan.intent,
+    minerId, minerName: null, status: "unconfirmed", costUsd: null, signalHash: null, receiptHash: null,
+    payer: authorization.from, epoch: null, relatedParty: false, error: null,
+  };
+  onSigned(Number(authorization.value), record);
+  let reply;
+  try {
+    reply = await post({ ...ask, payment: envelope(signature, authorization) });
+  } catch (err) {
+    record.error = `No reply after signing (the payment may have been taken): ${err.message}`;
+    return { record, receipt: null };
+  }
+  if (reply.status !== 200) {
+    record.error = why(reply);
+    if ([401, 402, 403].includes(reply.status)) {
+      throw Object.assign(new Stop(`The node refused the payment: ${record.error}`), { record });
+    }
+    return { record, receipt: null };
+  }
+  const receipt = lib.normalise({ body: reply.body }, { plan, relatedParty: RELATED });
+  Object.assign(record, {
+    status: "settled",
+    minerId: receipt.minerId,
+    minerName: receipt.minerName,
+    costUsd: Number(reply.receipt?.amount_uusdc ?? authorization.value) / 1e6,
+    signalHash: receipt.signalHash,
+    receiptHash: reply.receipt?.receipt_hash ?? null,
+    epoch: Number.isInteger(reply.receipt?.epoch_id) ? reply.receipt.epoch_id : null,
+    relatedParty: receipt.relatedParty,
+  });
+  return { record, receipt };
+}
+
+async function secondOpinion(ctx, thesis, assumption, first, card) {
+  const { lib, purchase, signalFor, address, usedHashes, now = Date.now } = ctx;
+  const plan = lib.planFor(thesis, assumption, "verify", now());
+  const boughtAt = new Date(now()).toISOString();
+  const second = await purchase(plan, assumption);
+  const receipt = second.receipt;
+  const signal = receipt?.signalHash ? lib.readSignal(await signalFor(receipt.signalHash).catch(() => null)) : null;
+  const compared = lib.compare(
+    { ...card, minerId: first.minerId, minerName: first.minerName, signalHash: first.signalHash },
+    receipt,
+    {
+      relatedParty: RELATED, assumption, thesis, signal,
+      binding: lib.unbound(signal, { boughtAt, usedHashes: [...usedHashes, first.signalHash], expectedPayer: address }),
+    },
+  );
+  card.verification = compared.verification;
+  card.reason = second.record.error ? `${card.reason}; second opinion failed: ${second.record.error}` : compared.reason;
+}
+
+/**
+ * @param {{thesis, lib, purchase: (plan, assumption) => Promise<{record, receipt}>, signalFor: Function,
+ *   address: string, usedHashes: string[], onCard: Function, now?: Function}} ctx
+ * @returns {Promise<{cards: object[], stopped: string|null}>} reasons not reached after a stop have no card
+ */
+export async function runCheck(ctx) {
+  const { thesis, lib, purchase, onCard, now = Date.now } = ctx;
+  const cards = [];
+  for (const assumption of thesis.assumptions) {
+    const card = {
+      id: assumption.id, text: assumption.text, status: "unknown", observed: null, reason: "",
+      verification: null, signalHash: null, at: new Date(now()).toISOString(),
+    };
+    try {
+      const { record, receipt } = await purchase(lib.planFor(thesis, assumption, "primary", now()), assumption);
+      if (!receipt) {
+        card.reason = record.error;
+      } else {
+        Object.assign(card, lib.evaluate(assumption, thesis, receipt, now()), { signalHash: receipt.signalHash });
+        if (SECOND.has(assumption.type) && ADVERSE.has(card.status)) {
+          try {
+            await secondOpinion(ctx, thesis, assumption, receipt, card);
+          } catch (err) {
+            card.verification = "unconfirmed";
+            card.reason = `${card.reason}; no second opinion: ${err.message}`;
+            if (err instanceof Stop) {
+              cards.push(card);
+              onCard(card);
+              return { cards, stopped: err.message };
+            }
+          }
+        }
+      }
+    } catch (err) {
+      card.reason = err.message;
+      if (err instanceof Stop) {
+        cards.push(card);
+        onCard(card);
+        return { cards, stopped: err.message };
+      }
+    }
+    cards.push(card);
+    onCard(card);
+  }
+  return { cards, stopped: null };
+}

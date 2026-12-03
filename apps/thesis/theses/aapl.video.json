@@ -1,0 +1,31 @@
+{
+  "id": "aapl-video",
+  "name": "Apple (new run)",
+  "company": { "name": "Apple Inc.", "ticker": "AAPL", "cik": "0000320193" },
+  "cadence_minutes": 360,
+  "budget": { "per_run_usd": 0.6, "total_usd": 2.0 },
+  "assumptions": [
+    {
+      "id": "price-floor",
+      "text": "AAPL holds above $300",
+      "type": "price_floor",
+      "threshold_usd": 300,
+      "warn_pct": 5
+    },
+    {
+      "id": "no-new-8k",
+      "text": "No new 8-K since 2026-11-01",
+      "type": "no_new_filing",
+      "form": "8-K",
+      "since": "2026-11-01"
+    },
+    {
+      "id": "mcap-floor",
+      "text": "Market cap stays above $4.5T",
+      "type": "market_cap_floor",
+      "threshold_usd": 4500000000000,
+      "warn_pct": 5
+    }
+  ],
+  "sources": { "price_floor": { "minerId": "914003" } }
+}

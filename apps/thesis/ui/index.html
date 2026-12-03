@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thesis</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body data-mode="app">
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Main menu">
+      <div class="side-brand">
+        <span class="logo">Thesis</span>
+        <button type="button" class="icon-btn side-close" id="side-close" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <button type="button" class="lime new-btn" id="new-check" data-app>+ New check</button>
+      <nav class="nav" aria-label="Views">
+        <button type="button" data-view="new" data-app>New check</button>
+        <button type="button" data-view="checks" data-app>My checks</button>
+        <button type="button" data-view="transactions">Transactions</button>
+        <button type="button" data-view="examples">Examples</button>
+      </nav>
+      <div class="recent" data-app>
+        <h2 class="side-h">Recent</h2>
+        <ul id="recent" class="recent-list"></ul>
+        <p class="side-muted" id="recent-empty">Your checks appear here.</p>
+      </div>
+      <div class="side-foot">
+        <button type="button" class="foot-btn" data-open="faq">FAQ</button>
+        <button type="button" class="foot-btn" data-open="how">How it works</button>
+        <button type="button" class="foot-btn" data-open="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-1.7-1L15 3.6h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.3 1 2-3.4z"/></svg>
+          <span>Settings</span>
+        </button>
+        <button type="button" class="wallet-row" id="side-wallet" data-app>
+          <span class="avatar" aria-hidden="true"></span>
+          <span class="wallet-text"><strong id="side-wallet-name">Guest</strong><small id="side-wallet-sub">Connect wallet</small></span>
+        </button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menu" aria-label="Menu" aria-controls="side" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <h1 id="view-title">New check</h1>
+        <div class="wallet" data-app>
+          <button type="button" class="lime" id="connect">Connect wallet</button>
+          <button type="button" class="addr-chip" id="wallet-chip" aria-haspopup="true" aria-expanded="false" aria-controls="wallet-menu" hidden>
+            <span class="dot" aria-hidden="true"></span><span id="chip-text"></span>
+          </button>
+          <div class="menu" id="wallet-menu" role="group" aria-label="Wallet" hidden>
+            <p class="menu-addr" id="menu-addr"></p>
+            <p class="note">Ethereum Sepolia test network. All amounts are test USDC.</p>
+            <dl class="balances">
+              <div><dt>Wallet</dt><dd id="bal-wallet">-</dd></div>
+              <div><dt>Telegraph balance</dt><dd id="bal-escrow">-</dd></div>
+            </dl>
+            <div class="funds">
+              <label class="inline"><span class="sr">Amount in test USDC</span>$<input id="amount" value="1" inputmode="decimal" autocomplete="off" aria-label="Amount to add in test USDC"></label>
+              <button type="button" class="lime" id="add-funds">Add funds</button>
+            </div>
+            <button type="button" id="get-usdc">Get test USDC</button>
+            <p class="note" id="wallet-note" role="status">Gas for deposits needs Sepolia ETH.</p>
+            <button type="button" class="linkish" id="disconnect">Disconnect</button>
+          </div>
+        </div>
+      </header>
+      <p class="problem" id="problem" role="alert" hidden></p>
+      <p class="problem" id="wallet-problem" role="alert" hidden></p>
+
+      <main class="views">
+        <section class="view new" id="view-new" aria-labelledby="view-title">
+          <div class="panel form-panel">
+            <form id="reasons" class="form" autocomplete="off">
+              <label>Company (US-listed only)
+                <input id="company" type="search" placeholder="Name or ticker, e.g. Apple or AAPL" maxlength="80" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list">
+              </label>
+              <ul id="matches" class="matches" role="listbox" hidden></ul>
+              <p class="chosen" id="chosen" hidden></p>
+              <label>Price stays above $ <input name="price" inputmode="decimal"></label>
+              <label>Market value stays above $ (billion) <input name="marketCapBillions" inputmode="decimal"></label>
+              <label class="since"><span><input type="checkbox" name="watchFilings" checked> Tell me about new 8-K filings since</span> <input name="since" type="date"></label>
+              <p class="muted" id="reasons-note">Add at least one reason.</p>
+            </form>
+            <div class="run spending">
+              <button type="button" class="lime big" id="run" disabled>Check now</button>
+              <p class="cost-line" id="cost-line"></p>
+              <p class="net">Test USDC on Ethereum Sepolia.</p>
+              <p class="progress-text" id="run-status" role="status"></p>
+              <div class="spend"><p><span>This session</span><strong id="spent">$0 of $0.6</strong></p><progress id="spent-bar" max="600000" value="0" aria-label="Spent this session, test USDC"></progress></div>
+            </div>
+          </div>
+          <section class="panel results-panel" aria-labelledby="h-results">
+            <div class="results-head">
+              <h2 id="h-results">Results</h2>
+              <span class="muted" id="updated"></span>
+            </div>
+            <div class="statuses" id="assumptions"></div>
+            <div class="empty-state" id="results-empty">
+              <p class="empty-title">Thesis watches the reasons you own a stock and tells you when one stops being true.</p>
+              <p class="muted">Pick a company, set a reason and press Check now. Each check is an answer bought on Telegraph, with a receipt you can verify.</p>
+              <button type="button" class="linkish" data-view="examples">See real purchases</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="view-checks" aria-labelledby="view-title" hidden>
+          <div class="view-head">
+            <div class="chips" role="group" aria-label="Filter checks">
+              <button type="button" class="chip-btn" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="chip-btn" data-filter="attention" aria-pressed="false">Needs attention</button>
+            </div>
+            <p class="muted">Saved in this browser. Costs are test USDC on Ethereum Sepolia.</p>
+          </div>
+          <div class="panel scroller">
+            <ul class="checks" id="checks-list"></ul>
+            <p class="empty" id="checks-empty"></p>
+          </div>
+        </section>
+
+        <section class="view" id="view-transactions" aria-labelledby="view-title" hidden>
+          <p class="lead">Telegraph charges a prepaid balance and settles many purchases together, so a batch transaction covers many answers, not just one. All amounts are test USDC on Ethereum Sepolia.</p>
+          <p class="empty" id="no-purchases" hidden></p>
+          <div class="panel table" id="table" tabindex="0" role="region" aria-label="Purchases">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Time</th><th scope="col">Company</th><th scope="col">What was asked</th>
+                  <th scope="col">Answered by</th><th scope="col" class="num">Amount (test USDC)</th>
+                  <th scope="col">Signal record</th><th scope="col">Telegraph receipt</th><th scope="col">Batch</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="view-examples" aria-labelledby="view-title" hidden>
+          <div class="view-head">
+            <div>
+              <h2 id="example-title">Real purchases</h2>
+              <p class="muted">Amounts are test USDC on Ethereum Sepolia. <span id="example-updated"></span></p>
+            </div>
+            <label class="picker" id="picker-wrap"><span class="sr">Example company</span><select id="thesis"></select></label>
+          </div>
+          <div class="statuses" id="example-cards"></div>
+          <div class="summary" id="summary"></div>
+          <div class="panel table" id="ex-table" tabindex="0" role="region" aria-label="Recorded purchases">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Time</th><th scope="col">Company</th><th scope="col">What was asked</th>
+                  <th scope="col">Answered by</th><th scope="col" class="num">Amount (test USDC)</th>
+                  <th scope="col">Signal record</th><th scope="col">Telegraph receipt</th><th scope="col">Batch</th>
+                </tr>
+              </thead>
+              <tbody id="ex-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="check-detail" class="drawer" aria-labelledby="h-check-detail">
+    <div class="dialog-head"><h2 id="h-check-detail">Check</h2><button type="button" class="close">Close</button></div>
+    <div id="check-body"></div>
+  </dialog>
+
+  <dialog id="drawer" class="drawer" aria-labelledby="h-drawer">
+    <div class="dialog-head"><h2 id="h-drawer">Receipt</h2><button type="button" class="close">Close</button></div>
+    <div id="drawer-body"></div>
+  </dialog>
+
+  <dialog id="how" aria-labelledby="h-how">
+    <div class="dialog-head"><h2 id="h-how">How it works</h2><button type="button" class="close">Close</button></div>
+    <ol class="steps">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12v3M16 13.500h2"/></svg>
+        <p>You connect a wallet and add test USDC</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3M12 20h8"/></svg>
+        <p>You write your reasons</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17l-3-2-2 2-2-2-2 2-2-2-3 2zM9 9h6M9 13h6"/></svg>
+        <p>You sign, and Thesis buys the answers on Telegraph</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg>
+        <p>Fixed rules check them (bad news about a price gets a second opinion)</p>
+      </li>
+    </ol>
+    <p class="note source-note"><a href="https://github.com/Harshyadav442277/thesis" target="_blank" rel="noopener noreferrer">Source code</a></p>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="h-settings">
+    <div class="dialog-head"><h2 id="h-settings">Settings</h2><button type="button" class="close">Close</button></div>
+    <div class="setting-block" data-app>
+      <button type="button" id="clear">Clear my data in this browser</button>
+      <div id="clear-confirm" hidden>
+        <p>This removes your saved checks and purchase list from this browser. The records on Telegraph stay. Your automatic-check spending wallet and its key are not touched.</p>
+        <div class="funds"><button type="button" class="danger" id="clear-yes">Yes, clear them</button><button type="button" id="clear-no">Keep them</button></div>
+      </div>
+      <p class="note" id="clear-done" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog id="faq" aria-labelledby="h-faq">
+    <div class="dialog-head"><h2 id="h-faq">FAQ</h2><button type="button" class="close">Close</button></div>
+    <details><summary>What does Thesis do?</summary><p>You write down why you own a stock as a few checkable reasons, for example "the price stays above $300". Thesis buys fresh answers about each one, applies fixed rules, and shows which reasons still hold.</p></details>
+    <details><summary>What do the statuses mean?</summary><p>Holding: still true. Weakening: close to your limit, or a new filing to read. Broken: your limit has been crossed. Unknown: no answer good enough to judge; it is never shown as fine.</p></details>
+    <details><summary>What is Telegraph?</summary><p>A network where apps buy answers. A request names an intent (the kind of question, such as a US stock price). A miner answers it, the answer is paid for, and a signed record is left that anyone can look up.</p></details>
+    <details><summary>What is a miner?</summary><p>An independent service registered on Telegraph that answers certain intents and is paid per answer. Several miners can serve the same intent.</p></details>
+    <details><summary>Which miner answers Thesis?</summary><p>For the first answer Thesis names the miner itself: Nightshift (stock price), Counterproof (SEC filings), VeriReceipt (market value). For bad news about a price or market value it buys a second answer from a miner chosen by Telegraph's ranking. If the two differ by more than 1%, it says so.</p></details>
+    <details><summary>How do I pay?</summary><p>With your own wallet on the Ethereum Sepolia test network. You add test USDC to a prepaid Telegraph balance from the wallet menu at the top right, then your wallet asks you to sign one message per purchase. A signature only lets Telegraph charge that one purchase, at most $0.01 test USDC, to your prepaid balance. Thesis never asks for or sends your wallet's key. Gas for the deposit needs Sepolia ETH.</p></details>
+    <details><summary>How do I know an answer is real?</summary><p>Each purchase has a signal record on Telegraph and a payment receipt. Open them under Transactions.</p></details>
+    <details><summary>Is this real money?</summary><p>No. It runs on Telegraph's testnet with test USDC, which has no money value.</p></details>
+    <details><summary>Can it overspend?</summary><p>Not with your wallet: nothing is bought without your signature, each one covers a single purchase of at most $0.01 test USDC, and this page refuses to start a run that would take the session past $0.60 test USDC. With automatic checks, the spending wallet can spend only what you put in it, one run never spends more than $0.60 test USDC, and a failed purchase is never retried on its own.</p></details>
+    <details><summary>Does an AI decide?</summary><p>No. The rules are fixed comparisons.</p></details>
+    <details><summary>Is this investment advice?</summary><p>No. It flags changes to reasons you chose. A new filing is something to read, not a verdict.</p></details>
+    <details><summary>Is the team's own miner involved?</summary><p>The team also runs a Telegraph miner, LiveCert. If it answers, the answer is labelled "related party" and never counts as a second opinion. <span id="related-count"></span></p></details>
+    <details id="faq-auto" data-app><summary>Can it check automatically?</summary>
+      <p>Yes, while this page stays open. Checks can run on a schedule, every 6 or 24 hours, using a small spending wallet that you fund from your own wallet. It can spend only what you put in it, and its key stays in this browser, so clearing browser data loses what is left in it. The page must stay open: close the tab and nothing runs. To check with the page closed, use the command line with your own Telegraph key, or OpenClaw, which runs the same checks on a schedule; see the source code for the steps.</p>
+      <button type="button" class="lime" id="open-auto">Set up automatic checks</button>
+    </details>
+    <details><summary>Where are my results kept?</summary><p>Only in this browser, per wallet, and so is the spending wallet's key. Nothing is sent to a server except the purchases themselves.</p></details>
+    <details id="faq-current" hidden><summary>How current is the example?</summary><p id="current"></p></details>
+  </dialog>
+
+  <dialog id="auto-dialog" aria-labelledby="h-auto">
+    <div class="dialog-head"><h2 id="h-auto">Automatic checks</h2><button type="button" class="close">Close</button></div>
+    <p class="muted">Hands-free checks while this page stays open. You fund a small spending wallet from your own wallet; it can spend only what you put in, in test USDC on Ethereum Sepolia. It re-checks the company and reasons on New check at the time of each run.</p>
+    <p class="muted" id="auto-gate">Connect your wallet first to set one up.</p>
+    <div id="spender-none" hidden><button type="button" class="lime" id="spender-create">Create spending wallet</button></div>
+    <div class="spender" id="spender" hidden>
+      <dl class="balances">
+        <div><dt>Spending wallet</dt><dd id="spender-addr">-</dd></div>
+        <div><dt>Its Telegraph balance</dt><dd id="spender-escrow">-</dd></div>
+      </dl>
+      <div class="funds">
+        <label class="inline"><span class="sr">Amount to put in the spending wallet, test USDC</span>$<input id="spender-amount" value="1" inputmode="decimal" autocomplete="off" aria-label="Amount to put in the spending wallet, in test USDC, at most 5"></label>
+        <button type="button" class="lime" id="spender-fund">Fund it</button>
+        <button type="button" id="spender-backup">Back up key</button>
+        <button type="button" id="spender-remove">Remove</button>
+      </div>
+      <div class="keybox" id="backup" hidden>
+        <p class="warn">This key controls the spending wallet. Anyone who has it can spend what is in it. Save it somewhere private; it hides again in a minute.</p>
+        <code id="backup-key"></code>
+        <div class="funds"><button type="button" id="spender-copy">Copy</button><button type="button" id="spender-hide">Hide</button></div>
+      </div>
+      <label class="auto"><input type="checkbox" id="auto"> Check automatically every
+        <select id="auto-every" aria-label="Automatic check interval"><option value="6">6 hours</option><option value="24">24 hours</option></select>
+      </label>
+      <p class="status" id="auto-status" role="status"></p>
+      <button type="button" id="auto-stop" hidden>Stop</button>
+    </div>
+    <p class="note" id="spender-note" role="status"></p>
+    <ul class="honest">
+      <li>It runs only while this page is open. Close the tab and nothing runs.</li>
+      <li>The spending wallet's key lives only in this browser. Clearing browser data loses access to whatever is left in it.</li>
+      <li>Put in only what you want to spend. At most $5 test USDC at a time, and one run never spends more than $0.60 test USDC.</li>
+      <li>For checks with the page closed, use the command line or OpenClaw (see the FAQ).</li>
+    </ul>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

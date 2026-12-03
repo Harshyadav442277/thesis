@@ -1,0 +1,21 @@
+{
+  "_fixture": "NOT TELEGRAPH EVIDENCE",
+  "_shape": "from docs",
+  "result": {
+    "miner_id": "774921",
+    "miner_name": "verireceipt",
+    "intent": "FINANCIAL_DATA_GENERAL",
+    "result_shape": "intent",
+    "result": {
+      "asset": "Apple Inc. (AAPL)",
+      "market_cap_usd": 4800000000000
+    },
+    "cost_usd": 0.01,
+    "signal_hash": "FIXTURE-7",
+    "field_status": {
+      "asset": "ok",
+      "market_cap_usd": "ok"
+    }
+  },
+  "receipt": {}
+}

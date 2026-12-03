@@ -1,0 +1,23 @@
+{
+  "_fixture": "NOT TELEGRAPH EVIDENCE",
+  "_shape": "from docs",
+  "result": {
+    "miner_id": "731003",
+    "miner_name": "counterproof-filing-monitor",
+    "intent": "REGULATORY_FILING_MONITOR_GENERAL",
+    "result_shape": "intent",
+    "result": {
+      "filing_count": 0,
+      "filings": [],
+      "urls": []
+    },
+    "cost_usd": 0.01,
+    "signal_hash": "FIXTURE-2",
+    "field_status": {
+      "filing_count": "ok",
+      "filings": "ok",
+      "urls": "ok"
+    }
+  },
+  "receipt": {}
+}
