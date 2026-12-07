@@ -19,7 +19,9 @@ test("the page needs no inline script or style, so the default-src 'self' policy
   assert.ok(!/<style|\sstyle=|\son[a-z]+=/i.test(html), "inline style or event handler");
 });
 
-test("automatic checks have one entry point: a button in the FAQ that opens a dialog, not a panel on the page", () => {
+test("automatic checks are offered with the results and in the FAQ, and their controls stay in one dialog", () => {
+  const results = html.match(/<section class="panel results-panel"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(results.includes('id="results-auto"'), "the offer is beside the results");
   const faq = html.match(/<dialog id="faq"[\s\S]*?<\/dialog>/)?.[0] ?? "";
   const dialog = html.match(/<dialog id="auto-dialog"[\s\S]*?<\/dialog>/)?.[0] ?? "";
   assert.equal(html.split('id="open-auto"').length - 1, 1, "one button");

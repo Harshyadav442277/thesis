@@ -323,3 +323,20 @@ from our own miner would have counted as independent. No recorded purchase was a
   check against the live catalogue, ran a rehearsal, read a real signal record and was refused a purchase.
 - **OPEN:** no paid `thesis_check` through MCP; not tried inside OpenClaw, Hermes or Claude Desktop.
 - **Limit:** only the S&P 500 list; initialization-based protocol revisions only.
+
+## 2026-12-07 ~18:35 UTC: first paid run since the renumbering (testnet), command line
+
+`run aapl.openclaw.json --live`: AAPL $347.79 HOLDING, two 8-K filings WEAKENING, market value $5.056T HOLDING.
+Three settled purchases of $0.01 to #6228, #5283 and #6220; each reply named the number asked; all three signal
+records read `verified true`, paid by `0xa27b…e3b9`. Closes the "no paid call since the change" item above for the
+API-key route.
+
+## 2026-12-07 evening: web form changed
+
+- Per cent rules ("drops by 10%"), an optional "why I own it", filing alerts from today by default, saved reasons per
+  company, setup steps with a faucet link, and automatic checks offered beside the results.
+- **Checked:** unit tests; in a browser at 1366x768 and 375x812 with a stub wallet and stub answers.
+- **OPEN:** still no purchase signed by a real browser wallet; automatic checks never run with a funded spending
+  wallet; no real phone, Safari or Firefox.
+- **Limit:** the starting point of a per cent rule lives in this browser, per wallet. Clearing data resets it.
+- **Limit:** per cent rules exist only on the web page, not in thesis files, the command line or MCP.

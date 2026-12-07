@@ -26,6 +26,7 @@ function problem(message) {
 }
 
 const dayLabel = (at) => {
+  if (at.includes(" to ")) return at.split(" to ").map(dayLabel).join(" and ");
   const day = new Date(`${at}T00:00:00Z`);
   return Number.isNaN(day.getTime()) ? at : day.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 };
@@ -116,7 +117,7 @@ async function refresh() {
   }
 }
 
-/** The FAQ's button: the only way into the automatic-check controls. */
+/** Opens the automatic-check controls, from the results or from the FAQ. */
 function autoEntry() {
   $("faq").close();
   if (account.address) open($("auto-dialog"));
@@ -131,6 +132,7 @@ function wire() {
     button.addEventListener("click", () => button.closest("dialog").close());
   }
   $("open-auto").addEventListener("click", autoEntry);
+  $("results-auto").addEventListener("click", autoEntry);
   const label = () => ($("open-auto").textContent = account.address ? "Set up automatic checks" : "Connect a wallet first");
   onAccount(label);
   label();

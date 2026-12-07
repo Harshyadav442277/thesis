@@ -1,7 +1,7 @@
 // The app shell: views, sidebar, the saved-checks list, the check drawer and Settings. Text that came from a server or
 // a miner is only ever set as text, never parsed as markup.
 import { filterChecks, recentChecks, worstStatus } from "/checks.js";
-import { clearOwn, ownChecks, ownPurchases } from "/flow.js";
+import { clearOwn, ownChecks, ownPurchases, resetForm } from "/flow.js";
 import { $, asked, cost, el, miner, money, open, openReceipt, play, statusCard, when } from "/views.js";
 import { account, onAccount } from "/wallet.js";
 
@@ -22,14 +22,12 @@ export function showView(name) {
   if (name === "checks") renderChecks();
 }
 
-/** A fresh check: the form is emptied, the 8-K date default stays. */
+/** A fresh check: the company is cleared and the reasons go back to their defaults. */
 function newCheck() {
   // While automatic checks are on, the form is what each run re-checks: it is left as it is.
   if (!$("auto").checked) {
-    const form = $("reasons");
     $("company").value = "";
-    form.elements.price.value = "";
-    form.elements.marketCapBillions.value = "";
+    resetForm();
     $("matches").hidden = true;
     $("company").dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -47,6 +45,7 @@ function openCheck(check) {
     return el("li", {}, [el("span", { text: `${asked(record)}, ${miner(record)}, ${cost(record)} ` }), details]);
   });
   $("check-body").replaceChildren(
+    ...(check.form?.why?.trim() ? [el("p", { cls: "why-line", text: `You own it because: ${check.form.why.trim()}` })] : []),
     el("p", { cls: "muted", text: `${when(check.at)}. Paid ${money(check.cost ?? 0)} test USDC on Ethereum Sepolia${check.auto ? ", automatic check" : ""}.` }),
     el("div", { cls: "statuses" }, check.cards.map(statusCard)),
     el("h3", { cls: "side-h", text: "Receipts" }),

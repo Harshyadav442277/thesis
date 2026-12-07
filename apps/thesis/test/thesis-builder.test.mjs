@@ -58,3 +58,11 @@ test("a company without a CIK can have a price or market value reason, never a f
   assert.equal(built.assumptions.length, 2);
   assert.throws(() => buildThesis({ ...base, since: "2026-11-01" }, NOW), /from the list/);
 });
+
+test("a percentage drop has no dollar floor until a first answer, and replaces the dollar field", () => {
+  const built = buildThesis({ ...INPUT, priceDrop: "10", marketCapDrop: "4" }, NOW);
+  const [price, value] = built.assumptions;
+  assert.deepEqual([price.type, price.drop_pct, price.warn_pct, price.threshold_usd], ["price_floor", 10, 5, undefined]);
+  assert.deepEqual([value.type, value.drop_pct, value.warn_pct, value.threshold_usd], ["market_cap_floor", 4, 2, undefined]);
+  for (const bad of ["0", "100", "-5", "ten"]) assert.throws(() => buildThesis({ ...INPUT, priceDrop: bad }, NOW), Error, bad);
+});

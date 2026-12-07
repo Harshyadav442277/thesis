@@ -82,9 +82,31 @@
               </label>
               <ul id="matches" class="matches" role="listbox" hidden></ul>
               <p class="chosen" id="chosen" hidden></p>
-              <label>Price stays above $ <input name="price" inputmode="decimal"></label>
-              <label>Market value stays above $ (billion) <input name="marketCapBillions" inputmode="decimal"></label>
-              <label class="since"><span><input type="checkbox" name="watchFilings" checked> Tell me about new 8-K filings since</span> <input name="since" type="date"></label>
+              <label class="wide">Why do you own it? (optional, stays in this browser)
+                <input name="why" maxlength="200" placeholder="e.g. services revenue keeps growing">
+              </label>
+              <div class="rule">
+                <span>Warn me if the share price</span>
+                <div class="rule-row">
+                  <select name="priceMode" aria-label="How to watch the share price">
+                    <option value="pct">drops by (%)</option>
+                    <option value="usd">goes below ($)</option>
+                  </select>
+                  <input name="price" inputmode="decimal" value="10" placeholder="optional" aria-label="Share price amount">
+                </div>
+              </div>
+              <div class="rule">
+                <span>Warn me if the company's market value</span>
+                <div class="rule-row">
+                  <select name="mcapMode" aria-label="How to watch the market value">
+                    <option value="pct">drops by (%)</option>
+                    <option value="usd">goes below ($ billion)</option>
+                  </select>
+                  <input name="marketCapBillions" inputmode="decimal" placeholder="optional" aria-label="Market value amount">
+                </div>
+              </div>
+              <p class="hint">A % drop is measured from your first check of this company.</p>
+              <label class="since"><span><input type="checkbox" name="watchFilings" checked> Warn me about new company filings (SEC 8-K) from</span> <input name="since" type="date"></label>
               <p class="muted" id="reasons-note">Add at least one reason.</p>
             </form>
             <div class="run spending">
@@ -100,11 +122,22 @@
               <h2 id="h-results">Results</h2>
               <span class="muted" id="updated"></span>
             </div>
+            <p class="why-line" id="why-line" hidden></p>
             <div class="statuses" id="assumptions"></div>
+            <div class="auto-offer" id="auto-offer" hidden>
+              <button type="button" class="lime" id="results-auto">Check this automatically</button>
+              <span class="muted">Every 6 or 24 hours, while this page stays open.</span>
+            </div>
             <div class="empty-state" id="results-empty">
               <p class="empty-title">Thesis watches the reasons you own a stock and tells you when one stops being true.</p>
-              <p class="muted">Pick a company, set a reason and press Check now. Each check is an answer bought on Telegraph, with a receipt you can verify.</p>
-              <button type="button" class="linkish" data-view="examples">See real purchases</button>
+              <button type="button" class="lime big" data-view="examples">See a real result, no wallet needed</button>
+              <p class="muted">To run your own check on the Sepolia test network (free test money):</p>
+              <ol class="setup">
+                <li id="step-wallet">Connect a wallet such as MetaMask (top right)</li>
+                <li id="step-gas">Get test ETH for gas from a <a href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia" target="_blank" rel="noopener noreferrer">Sepolia faucet</a></li>
+                <li id="step-usdc">Press "Get test USDC" in the wallet menu</li>
+                <li id="step-funds">Press "Add funds" there: $1 covers many checks</li>
+              </ol>
             </div>
           </section>
         </section>
@@ -186,7 +219,7 @@
       </li>
       <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3M12 20h8"/></svg>
-        <p>You write your reasons</p>
+        <p>You pick a company and what should worry you</p>
       </li>
       <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17l-3-2-2 2-2-2-2 2-2-2-3 2zM9 9h6M9 13h6"/></svg>

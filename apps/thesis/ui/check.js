@@ -3,6 +3,30 @@
 import { authorize, envelope, MAX_UUSDC, randomNonce, readQuote } from "./pay.js";
 
 const SECOND = new Set(["price_floor", "market_cap_floor"]);
+
+/** A fall of `pct` per cent from `base`, to the cent so it reads cleanly. */
+const floorOf = (base, pct) => Math.round(base * (100 - pct)) / 100;
+
+/** The assumption the rules judge. Before a starting point exists the floor is as low as a number can be. */
+function floored(assumption) {
+  if (!assumption.drop_pct) return assumption;
+  const base = assumption.base_usd;
+  return { ...assumption, threshold_usd: base ? floorOf(base, assumption.drop_pct) : Number.MIN_VALUE };
+}
+
+const shownUsd = (value, type) => (type === "market_cap_floor"
+  ? `$${(value / 1e12).toFixed(3)}T`
+  : `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`);
+
+/** Keeps the starting point on the card, and says so on the check that set it. */
+function startingPoint(card, assumption) {
+  if (!assumption.drop_pct || !card.observed) return;
+  card.base = assumption.base_usd ?? card.observed.value;
+  const floor = floorOf(card.base, assumption.drop_pct);
+  if (!assumption.base_usd) {
+    card.reason = `Starting point set. Warns below ${shownUsd(floor, assumption.type)} (${assumption.drop_pct}% under this)`;
+  }
+}
 const ADVERSE = new Set(["broken", "weakening"]);
 
 /** Purchases always made, and the most that can be made if every number is bad news. */
@@ -119,10 +143,12 @@ export async function runCheck(ctx) {
       if (!receipt) {
         card.reason = record.error;
       } else {
-        Object.assign(card, lib.evaluate(assumption, thesis, receipt, now()), { signalHash: receipt.signalHash });
+        const watched = floored(assumption);
+        Object.assign(card, lib.evaluate(watched, thesis, receipt, now()), { signalHash: receipt.signalHash });
+        startingPoint(card, assumption);
         if (SECOND.has(assumption.type) && ADVERSE.has(card.status)) {
           try {
-            await secondOpinion(ctx, thesis, assumption, receipt, card);
+            await secondOpinion(ctx, thesis, watched, receipt, card);
           } catch (err) {
             card.verification = "unconfirmed";
             card.reason = `${card.reason}; no second opinion: ${err.message}`;

@@ -8,9 +8,14 @@ you only when a status changes. It is not an analyst and uses no language model.
 
 **Live page:** https://thesis-tripwire-next.vercel.app (a snapshot of real testnet purchases).
 
-**State of this build (2026-12-01):** run live on testnet for Apple and Microsoft, including one routed second
-source, and once as a scheduled job inside OpenClaw. Records: [evidence/](evidence/). What is unproven:
+**State of this build (2026-12-07):** run live on testnet for Apple and Microsoft, including one routed second
+source (Dec 1), and once as a scheduled job inside OpenClaw. Apple was run again on Dec 7 after the node renumbered
+miners: three purchases, three verified signal records. Records: [evidence/](evidence/). What is unproven:
 [GAPS.md](GAPS.md).
+
+**What you tell it on the web page:** the company; optionally why you own it (never leaves your browser); a fall in
+price or market value that should worry you, in per cent from your first check or as a dollar level; and whether new
+8-K filings matter. A per cent rule's first check records the starting point and can only come out HOLDING or UNKNOWN.
 
 ## Five questions
 

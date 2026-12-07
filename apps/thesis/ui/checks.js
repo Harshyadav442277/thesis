@@ -28,3 +28,15 @@ export const lastFor = (list, ticker) => list.find((c) => c.ticker === ticker) ?
 /** Total paid in test USDC, in whole micro-units so the sum carries no float noise. */
 export const totalCost = (records) =>
   records.reduce((sum, r) => sum + Math.round((Number.isFinite(r.costUsd) ? r.costUsd : 0) * 1e6), 0) / 1e6;
+
+/** Gives each "% drop" reason the starting point an earlier check of this company recorded, if there is one. */
+export function withBases(thesis, list) {
+  const cards = list.filter((c) => c.ticker === thesis.company.ticker).flatMap((c) => c.cards ?? []);
+  return {
+    ...thesis,
+    assumptions: thesis.assumptions.map((a) => {
+      const base = a.drop_pct && cards.find((c) => c.id === a.id && c.base > 0)?.base;
+      return base ? { ...a, base_usd: base } : a;
+    }),
+  };
+}

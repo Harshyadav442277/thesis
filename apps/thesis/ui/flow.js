@@ -7,13 +7,33 @@ import { evaluate } from "/lib/rules.mjs";
 import { planFor, RELATED_PARTY } from "/lib/sources.mjs";
 import { compare, relatedSignal, unbound } from "/lib/verify.mjs";
 import { buildThesis } from "/thesis-builder.js";
-import { addCheck, lastFor, totalCost } from "/checks.js";
+import { addCheck, lastFor, totalCost, withBases } from "/checks.js";
 import { $, play, statusCard, when } from "/views.js";
 import { account, onAccount, refreshBalances, walletSigner } from "/wallet.js";
 
 const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound, relatedSignal, RELATED_PARTY };
 const MAX_KEPT = 200;
-const state = { company: null, running: false, spent: 0, hooks: null, done: "" };
+const state = { company: null, running: false, spent: 0, hooks: null, done: "", restored: false };
+const today = () => new Date().toISOString().slice(0, 10);
+const FIELDS = ["why", "priceMode", "price", "mcapMode", "marketCapBillions", "since"];
+const defaults = () => ({ why: "", priceMode: "pct", price: "10", mcapMode: "pct", marketCapBillions: "", since: today(), watchFilings: true });
+
+function readForm() {
+  const { elements } = $("reasons");
+  return { ...Object.fromEntries(FIELDS.map((name) => [name, elements[name].value])), watchFilings: elements.watchFilings.checked };
+}
+
+function writeForm(values) {
+  const { elements } = $("reasons");
+  for (const name of FIELDS) elements[name].value = values[name] ?? "";
+  elements.watchFilings.checked = values.watchFilings;
+}
+
+/** The form as a first-time visitor sees it. */
+export function resetForm() {
+  state.restored = false;
+  writeForm(defaults());
+}
 
 function stored(key) {
   try {
@@ -63,12 +83,15 @@ const problem = (message) => {
 /** The thesis the form describes, or the reason it cannot be built. */
 function thesisFromForm() {
   if (!state.company) throw new Error("Pick a company first.");
-  const form = new FormData($("reasons"));
-  const watch = form.get("watchFilings") === "on" && state.company.c;
-  return buildThesis({
+  const form = readForm();
+  const watch = form.watchFilings && state.company.c;
+  const thesis = buildThesis({
     name: state.company.n, ticker: state.company.t, cik: state.company.c,
-    price: form.get("price"), marketCapBillions: form.get("marketCapBillions"), since: watch ? form.get("since") : "",
+    [form.priceMode === "usd" ? "price" : "priceDrop"]: form.price,
+    [form.mcapMode === "usd" ? "marketCapBillions" : "marketCapDrop"]: form.marketCapBillions,
+    since: watch ? form.since : "",
   });
+  return withBases(thesis, ownChecks());
 }
 
 function showCards(cards, at, partial = false) {
@@ -76,6 +99,10 @@ function showCards(cards, at, partial = false) {
   $("updated").textContent = "";
   $("results-empty").hidden = true;
   $("assumptions").replaceChildren(...cards.map(statusCard));
+  const why = $("reasons").elements.why.value.trim();
+  $("why-line").textContent = why ? `You own it because: ${why}` : "";
+  $("why-line").hidden = !why;
+  $("auto-offer").hidden = partial;
 }
 
 /** Own results when this wallet has checked this company, otherwise a calm empty state. */
@@ -86,6 +113,21 @@ function showResults() {
   $("updated").textContent = "";
   $("assumptions").replaceChildren();
   $("results-empty").hidden = false;
+  $("why-line").hidden = true;
+  $("auto-offer").hidden = true;
+}
+
+/** Ticks off the setup steps this wallet has done. */
+function showSteps() {
+  const ready = Boolean(account.address && account.chainOk);
+  const funded = account.escrow !== null && account.escrow >= BigInt(MAX_UUSDC);
+  const done = {
+    "step-wallet": ready,
+    "step-gas": funded,
+    "step-usdc": funded || (account.wallet ?? 0n) > 0n,
+    "step-funds": funded,
+  };
+  for (const [id, yes] of Object.entries(done)) $(id).classList.toggle("done", Boolean(yes));
 }
 
 function updateButton() {
@@ -100,6 +142,7 @@ function updateButton() {
   })();
   if (n) problem("Each reason is one purchase. Bad news about a price or market value adds one second opinion.");
   const ready = account.address && account.chainOk;
+  showSteps();
   $("cost-line").textContent = n
     ? `${n} purchase${n === 1 ? "" : "s"}, up to ${dollars(n * MAX_UUSDC)} test USDC. Your wallet asks you to sign ${n} message${n === 1 ? "" : "s"}.`
     : "";
@@ -214,7 +257,7 @@ export async function run(signer = walletSigner(), auto = null) {
     const bought = ownPurchases().filter((r) => keys.has(r.key));
     keep(checksKey(), addCheck(ownChecks(), {
       id: `${at}:${thesis.company.ticker}`, at, ticker: thesis.company.ticker, company: thesis.company.name,
-      cards: result.cards, keys: [...keys], cost: totalCost(bought), ...(auto ? { auto: true } : {}),
+      cards: result.cards, keys: [...keys], cost: totalCost(bought), form: readForm(), ...(auto ? { auto: true } : {}),
     }));
     state.hooks.checks();
   }
@@ -234,6 +277,14 @@ export function chooseCompany(company) {
   if (company) {
     note.textContent = company.c ? `${company.n} (${company.t}), SEC CIK ${company.c}` : `${company.t}: price and market value only`;
   }
+  // A company checked before gets its own reasons back, so the starting date does not move.
+  const saved = company && account.address ? lastFor(ownChecks(), company.t)?.form : null;
+  if (saved) {
+    writeForm(saved);
+    state.restored = true;
+  } else if (company && state.restored) {
+    resetForm();
+  }
   $("reasons").elements.watchFilings.disabled = !company?.c;
   $("reasons").elements.since.disabled = !company?.c;
   updateButton();
@@ -242,10 +293,8 @@ export function chooseCompany(company) {
 
 export function initFlow(hooks) {
   state.hooks = hooks;
-  const since = $("reasons").elements.since;
-  const day = (offset) => new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10);
-  since.value = day(30);
-  since.max = day(0);
+  resetForm();
+  $("reasons").elements.since.max = today();
   $("reasons").addEventListener("input", updateButton);
   $("reasons").addEventListener("submit", (event) => event.preventDefault());
   $("run").addEventListener("click", () => run());

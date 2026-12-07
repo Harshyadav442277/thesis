@@ -26,7 +26,17 @@ function amount(value, label) {
 
 const dollars = (value) => `$${value.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
 
-export function buildThesis({ name, ticker, cik, price, marketCapBillions, since }, now = Date.now()) {
+/** A fall in per cent, or null. Its dollar floor is only known after a first answer. */
+function drop(value, label) {
+  const pct = amount(value, label);
+  need(pct === null || pct < 100, `${label} must be below 100 per cent.`);
+  return pct;
+}
+
+// The warning band is half the fall, at most 5%, so a first answer never starts inside it.
+const fallReason = (id, type, pct, text) => ({ id, text, type, drop_pct: pct, warn_pct: Math.min(5, pct / 2) });
+
+export function buildThesis({ name, ticker, cik, price, priceDrop, marketCapBillions, marketCapDrop, since }, now = Date.now()) {
   const company = trimmed(name);
   need(company, "Enter the company name.");
   const symbol = trimmed(ticker).toUpperCase();
@@ -36,14 +46,22 @@ export function buildThesis({ name, ticker, cik, price, marketCapBillions, since
   need(!digits || (/^\d{1,10}$/.test(digits) && Number(digits) > 0), "The SEC CIK number must be 1 to 10 digits.");
 
   const assumptions = [];
-  const floor = amount(price, "The price");
+  const priceFall = drop(priceDrop, "The price drop");
+  if (priceFall !== null) {
+    assumptions.push(fallReason("price-floor", "price_floor", priceFall, `${symbol} price has not dropped ${priceFall}%`));
+  }
+  const floor = priceFall === null ? amount(price, "The price") : null;
   if (floor !== null) {
     assumptions.push({
       id: "price-floor", text: `${symbol} price stays above ${dollars(floor)}`,
       type: "price_floor", threshold_usd: floor, warn_pct: 5,
     });
   }
-  const billions = amount(marketCapBillions, "The market value");
+  const valueFall = drop(marketCapDrop, "The market value drop");
+  if (valueFall !== null) {
+    assumptions.push(fallReason("mcap-floor", "market_cap_floor", valueFall, `Market value has not dropped ${valueFall}%`));
+  }
+  const billions = valueFall === null ? amount(marketCapBillions, "The market value") : null;
   if (billions !== null) {
     const threshold = Math.round(billions * 1e9);
     need(positive(threshold), "The market value must be a number above 0.");

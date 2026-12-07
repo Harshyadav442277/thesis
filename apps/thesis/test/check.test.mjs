@@ -207,3 +207,26 @@ test("a second opinion served by our own miner confirms nothing and is labelled"
   assert.equal(labelled.length, 1);
   assert.equal(labelled[0].relatedParty, true);
 });
+
+test("a % drop: the first answer sets the starting point, a later one is judged against it", async () => {
+  const fall = { ...thesis, assumptions: [{ id: "price-floor", text: "AAPL price has not dropped 10%", type: "price_floor", drop_pct: 10, warn_pct: 5 }] };
+  const once = async (price, start, verify = []) => {
+    const { post } = node([answer("6228", "Nightshift", "AAPL", price, hash("a")), ...verify]);
+    const { ctx } = base(post);
+    const cards = [];
+    const assumptions = fall.assumptions.map((a) => (start ? { ...a, base_usd: start } : a));
+    await runCheck({
+      ...ctx, thesis: { ...fall, assumptions }, purchase: (plan) => buy({ ...ctx, plan }),
+      signalFor: async () => null, usedHashes: [], onCard: (c) => cards.push(c),
+    });
+    return cards[0];
+  };
+  const first = await once(347);
+  assert.deepEqual([first.status, first.base], ["holding", 347]);
+  assert.match(first.reason, /Starting point set\. Warns below \$312\.3 \(10% under this\)/);
+  const same = await once(340, 347);
+  assert.deepEqual([same.status, same.base], ["holding", 347]);
+  assert.equal((await once(320, 347)).status, "weakening");
+  const fallen = await once(300, 347, [answer("40008", "Other", "AAPL", 301, hash("b"))]);
+  assert.deepEqual([fallen.status, fallen.base, fallen.verification], ["broken", 347, "unconfirmed"]);
+});

@@ -42,3 +42,14 @@ test("total cost adds whole micro-units and ignores purchases with no recorded c
   assert.equal(totalCost([{ costUsd: 0.1 }, { costUsd: 0.2 }]), 0.3);
   assert.equal(totalCost([{ costUsd: null }, {}]), 0);
 });
+
+test("a % drop takes its starting point from an earlier check of the same company only", async () => {
+  const { withBases } = await import("../ui/checks.js");
+  const thesis = { company: { ticker: "AAPL" }, assumptions: [{ id: "price-floor", drop_pct: 10 }, { id: "mcap-floor", drop_pct: 5 }, { id: "no-new-8k" }] };
+  const saved = [
+    { ticker: "MSFT", cards: [{ id: "price-floor", base: 999 }] },
+    { ticker: "AAPL", cards: [{ id: "price-floor" }] },
+    { ticker: "AAPL", cards: [{ id: "price-floor", base: 347 }] },
+  ];
+  assert.deepEqual(withBases(thesis, saved).assumptions.map((a) => a.base_usd), [347, undefined, undefined]);
+});

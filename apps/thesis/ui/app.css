@@ -322,3 +322,16 @@ code { font: 0.8rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; user
   .matches button, .recent-item { min-height: 44px; }
   .setting input { min-height: 22px; }
 }
+
+/* Reasons, setup steps and the automatic-check offer */
+.form > .rule, .form > .hint, .form > .wide { grid-column: 1 / -1; }
+.rule { display: grid; gap: 4px; font-weight: 650; }
+.rule-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.rule-row select { min-width: 0; border-radius: 12px; font-weight: 400; }
+.hint { color: var(--muted); font-size: 0.8rem; }
+.why-line { margin-bottom: 12px; padding: 8px 12px; border-radius: 12px; background: var(--page); font-size: 0.88rem; }
+.auto-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.setup { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.85rem; text-align: left; }
+.setup li { margin-bottom: 4px; }
+.setup li.done { color: #12592a; }
+.setup li.done::after { content: " \2713"; font-weight: 800; }
