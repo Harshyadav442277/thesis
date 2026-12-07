@@ -145,7 +145,7 @@ pays. `backend` defaults to `https://backend.telegraphprotocol.com`. The documen
     { "id": "price-floor", "text": "AAPL holds above $300", "type": "price_floor", "threshold_usd": 300, "warn_pct": 5 },
     { "id": "no-new-8k", "text": "No new 8-K since 2026-11-01", "type": "no_new_filing", "form": "8-K", "since": "2026-11-01" },
     { "id": "mcap-floor", "text": "Market cap stays above $4.5T", "type": "market_cap_floor", "threshold_usd": 4500000000000, "warn_pct": 5 } ],
-  "sources": { "price_floor": { "minerId": "914003" } } }
+  "sources": { "price_floor": { "minerId": "6228" } } }
 ```
 Validation rules:
 - `id` must match `^[a-z0-9-]{3,40}$`.
@@ -161,10 +161,10 @@ Validation rules:
 the last line for a key is that key's current state:
 ```json
 { "v": 1, "key": "<sha256>", "mode": "live", "runId": "<iso>-<rand4>", "thesisId": "...", "assumptionId": "...",
-  "role": "primary|verify", "intent": "...", "route": { "kind": "direct", "minerId": "914003" }, "params": { },
+  "role": "primary|verify", "intent": "...", "route": { "kind": "direct", "minerId": "6228" }, "params": { },
   "window": 123456, "status": "pending|settled|failed_unpaid|indeterminate|resolved_paid|resolved_unpaid",
   "reservedUsd": 0.01, "costUsd": 0.01, "costSource": "fulfillment|cost_usd|reserve",
-  "servedBy": { "minerId": "914003", "minerName": "..." }, "relatedParty": false,
+  "servedBy": { "minerId": "6228", "minerName": "..." }, "relatedParty": false,
   "signalHash": "0x…", "receipt": { }, "resultShape": "intent|raw", "result": { }, "fieldStatus": { },
   "refusal": null, "httpStatus": 200, "error": null, "at": "<iso>" }
 ```
@@ -289,7 +289,7 @@ carries a reason. Thesis never says `holding` without a usable answer from this 
 ```
 THESIS Apple: quality compounder — 1 change [Telegraph testnet, test USDC]
 • AAPL holds above $300: HOLDING → WEAKENING (confirmed by 2 independent sources)
-  $309.10 vs floor $300 (inside the 5% band). Sources: nightshift-stock #914003 sig 0x12ab…, routed → <miner> sig 0x34cd…
+  $309.10 vs floor $300 (inside the 5% band). Sources: nightshift-stock #6228 sig 0x12ab…, routed → <miner> sig 0x34cd…
 Spend: this run $0.02 · thesis $0.11 of $2.00 · receipts: thesis receipts theses/aapl.json
 ```
 - A related-party source gets the suffix ` [RELATED PARTY: our miner]`.
