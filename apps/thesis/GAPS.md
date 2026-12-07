@@ -316,3 +316,10 @@ from our own miner would have counted as independent. No recorded purchase was a
 - **OPEN:** no paid call since the change. That a reply to #6228 names #6228 (or the earlier number, also
   accepted) is inferred from signal records of other callers.
 - **OPEN:** another renumbering would stop purchases (safely, nothing signed) until the numbers are updated.
+
+### MCP server built (2026-12-07), replacing the "not built" line in G9
+
+- **Checked:** unit tests; the official TypeScript SDK client over stdio listed the five tools, planned a Nvidia
+  check against the live catalogue, ran a rehearsal, read a real signal record and was refused a purchase.
+- **OPEN:** no paid `thesis_check` through MCP; not tried inside OpenClaw, Hermes or Claude Desktop.
+- **Limit:** only the S&P 500 list; initialization-based protocol revisions only.

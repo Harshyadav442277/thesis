@@ -75,6 +75,38 @@ stays open from a small spending wallet the visitor funds, are set up only from 
 https://www.sec.gov/files/company_tickers.json from a browser and run
 `node apps/thesis/hosted/companies.mjs <saved file>`.
 
+## Use it from an agent (MCP)
+
+`bin/mcp.mjs` is an MCP server over stdio. It needs Node 24 and no packages. In your client's MCP settings:
+
+```json
+{ "mcpServers": { "thesis": { "command": "node", "args": ["<ABS>/apps/thesis/bin/mcp.mjs"] } } }
+```
+
+In Claude Code the same thing is one command:
+
+```bash
+claude mcp add thesis -- node <ABS>/apps/thesis/bin/mcp.mjs
+```
+
+| Tool | Cost | What it does |
+|---|---|---|
+| `thesis_plan` | free | For an S&P 500 ticker and your reasons: which miners would be asked, the price and the caps |
+| `thesis_rehearse` | free, offline | The rules on made-up Apple data, including the failure cases |
+| `thesis_receipts` | free | Purchases recorded for a company |
+| `thesis_verify` | free | The node's signal record for one purchase |
+| `thesis_check` | **test USDC** | Buys the answers and returns each reason's status |
+
+Try: "Plan a thesis check for NVDA: price above 100, market value above 3000 billion, 8-Ks since 2026-11-07."
+
+`thesis_check` is refused unless you set `THESIS_MCP_LIVE=1` in the server's `env`, with `TELEGRAPH_API_KEY` there or in
+`apps/thesis/.env`. The agent cannot turn this on. The caps below apply: $0.60 per run, $2.00 per company, $2.00
+overall.
+
+**If it fails:** "not in the S&P 500 company list" means the ticker is not covered; "would not be bought" in a plan
+means the node no longer lists that miner; a client that speaks only the 2026-07-28 revision cannot connect (the
+server uses the `initialize` handshake).
+
 ## OpenClaw
 
 ```powershell
