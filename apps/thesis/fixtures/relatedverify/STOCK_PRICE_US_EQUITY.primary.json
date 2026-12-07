@@ -2,7 +2,7 @@
   "_fixture": "NOT TELEGRAPH EVIDENCE",
   "_shape": "from docs",
   "result": {
-    "miner_id": "914003",
+    "miner_id": "6228",
     "miner_name": "nightshift-stock",
     "intent": "STOCK_PRICE_US_EQUITY",
     "result_shape": "intent",

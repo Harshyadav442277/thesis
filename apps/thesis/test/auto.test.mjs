@@ -3,15 +3,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { errorText, normalise, readSignal } from "../src/receipt.mjs";
 import { evaluate } from "../src/rules.mjs";
-import { planFor } from "../src/sources.mjs";
-import { compare, unbound } from "../src/verify.mjs";
+import { planFor, RELATED_PARTY } from "../src/sources.mjs";
+import { compare, relatedSignal, unbound } from "../src/verify.mjs";
 import { createScheduler, escrowOf, INTERVAL_MS, RUN_CAP_UUSDC } from "../ui/auto.js";
 import { buy } from "../ui/check.js";
 import { data, PAY_TO, toFundingUnits } from "../ui/pay.js";
 import { injectedSigner, spendingSigner } from "../ui/signers.js";
 import { addressOf, newPrivateKey, recoverAddress } from "../ui/vendor/signer.js";
 
-const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound };
+const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound, relatedSignal, RELATED_PARTY };
+const SLUGS = { 6228: "nightshift-stock", 5283: "counterproof-filing-monitor", 6220: "verireceipt" };
+const minerFor = async (id) => ({ slug: SLUGS[id], activation_status: "active" });
 const NOW = Date.parse("2026-12-01T12:00:00Z");
 const thesis = {
   id: "t", name: "Apple Inc.", company: { name: "Apple Inc.", ticker: "AAPL", cik: "0000320193" },
@@ -21,7 +23,7 @@ const offer = () => ({
   status: 402,
   body: { accepts: [{
     scheme: "escrow", network: "eip155:11155111", payTo: PAY_TO,
-    extra: { message: `Telegraph Escrow Payment\n\nWallet: {from}\nPay To: ${PAY_TO}\nNetwork: eip155:11155111\nAmount: 10000 uUSDC\nResource: /v1/ask/914003\nNonce: {nonce}\nValid After: {validAfter}\nValid Before: {validBefore}` },
+    extra: { message: `Telegraph Escrow Payment\n\nWallet: {from}\nPay To: ${PAY_TO}\nNetwork: eip155:11155111\nAmount: 10000 uUSDC\nResource: /v1/ask/6228\nNonce: {nonce}\nValid After: {validAfter}\nValid Before: {validBefore}` },
   }] },
 });
 
@@ -36,7 +38,7 @@ test("a payment signed by the spending wallet recovers to the spending address, 
     calls.push(request);
     return request.payment ? { status: 503, body: { error: "stop here" } } : offer();
   };
-  const { record } = await buy({ lib, plan: planFor(thesis, thesis.assumptions[0]), signer: watching, post, onSigned() {}, now: () => NOW });
+  const { record } = await buy({ lib, minerFor, plan: planFor(thesis, thesis.assumptions[0]), signer: watching, post, onSigned() {}, now: () => NOW });
   const sent = JSON.parse(Buffer.from(calls[1].payment, "base64").toString("utf8"));
   assert.equal(signed.length, 1);
   assert.equal(recoverAddress(signed[0], sent.payload.signature), signer.address);

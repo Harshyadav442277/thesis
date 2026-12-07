@@ -1,5 +1,5 @@
-// GET /api/ledger. Reads two public records from the node: ?address= for a prepaid balance, and
-// ?signal= for the signal record a second opinion is checked against.
+// GET /api/ledger. Reads three public records from the node: ?address= for a prepaid balance, ?signal= for
+// the signal record a second opinion is checked against, and ?miner= for who holds a miner number.
 
 const NODE = "https://devnode.telegraphprotocol.com";
 
@@ -7,6 +7,8 @@ const NODE = "https://devnode.telegraphprotocol.com";
 export function target(query) {
   const address = query.get("address");
   if (address !== null) return /^0x[0-9a-fA-F]{40}$/.test(address) ? `${NODE}/v1/ledger/account/${address}` : null;
+  const miner = query.get("miner");
+  if (miner !== null) return /^\d{1,10}$/.test(miner) ? `${NODE}/api/miners/${miner}` : null;
   const signal = query.get("signal");
   return /^0x[0-9a-f]{64}$/.test(signal ?? "") ? `${NODE}/engine/v1/signal/${signal}` : null;
 }

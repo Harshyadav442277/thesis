@@ -300,3 +300,19 @@ Examples, Settings, and automatic checks only from the FAQ (a dialog). Payment, 
 - The old hands-free FAQ item was merged into "Can it check automatically?". `SUBMISSION.md`'s demo script was
   reworded for the new menu.
 
+
+## 2026-12-07 ~18:30 UTC: miner numbers changed under us; fixed
+
+Between Dec 1 and Dec 7 the node began identifying miners by registration number. The three numbers Thesis asked
+(914003, 731003, 774921) left the catalogue, so `check` failed and a live run bought nothing. The related-party
+list still named 4433, which now belongs to another team, and missed LiveCert's #6347: a routed second opinion
+from our own miner would have counted as independent. No recorded purchase was affected.
+
+- **Fixed:** numbers are 6228, 5283 and 6220; a purchase is refused before any signature unless the node still
+  lists that number under the expected name and active; LiveCert is listed by number and name; a setting can add
+  to the list, never remove from it.
+- **Checked, free:** 219 tests; `thesis check` against the live catalogue; unpaid quotes (HTTP 402) for all three
+  numbers; one off-Telegraph request to each miner returned a current answer (not purchase evidence).
+- **OPEN:** no paid call since the change. That a reply to #6228 names #6228 (or the earlier number, also
+  accepted) is inferred from signal records of other callers.
+- **OPEN:** another renumbering would stop purchases (safely, nothing signed) until the numbers are updated.

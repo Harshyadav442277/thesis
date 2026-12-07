@@ -29,9 +29,9 @@ after(() => {
 });
 
 const PAYLOADS = {
-  914003: { symbol: "AAPL", price_usd: 300 },
-  731003: { filing_count: 0, filings: [], urls: [] },
-  774921: { asset: "Apple Inc. (AAPL)", market_cap_usd: 4e12 },
+  6228: { symbol: "AAPL", price_usd: 300 },
+  5283: { filing_count: 0, filings: [], urls: [] },
+  6220: { asset: "Apple Inc. (AAPL)", market_cap_usd: 4e12 },
 };
 
 /** Stubs fetch and runs the probe, returning what was called and printed. */
@@ -73,7 +73,7 @@ test("three asks go into one file, with header names only and no key", async () 
   assert.equal(code, 0);
   assert.deepEqual(
     urls.slice(1).map((url) => url.split("/").pop()),
-    ["914003", "731003", "774921"],
+    ["6228", "5283", "6220"],
   );
   const file = probeFile();
   const record = JSON.parse(file.text);
@@ -91,8 +91,8 @@ test("three asks go into one file, with header names only and no key", async () 
 test("a signed reply the rules cannot read fails the probe", async () => {
   for (const payloads of [
     {},
-    { ...PAYLOADS, 774921: { market_cap_usd: 4e12 } },
-    { ...PAYLOADS, 914003: { price: 300 } },
+    { ...PAYLOADS, 6220: { market_cap_usd: 4e12 } },
+    { ...PAYLOADS, 6228: { price: 300 } },
   ]) {
     temp = mkdtempSync(path.join(os.tmpdir(), "thesis-probe-"));
     temps.push(temp);

@@ -77,7 +77,7 @@ export function normalise(payerResult, { plan, relatedParty = [] } = {}) {
   const asked = plan?.route.kind === "direct" ? plan.route.minerId : null;
   const reported = node.miner_id != null ? String(node.miner_id) : null;
   const minerId = asked ?? reported;
-  const mismatch = asked !== null && reported !== null && reported !== asked;
+  const mismatch = asked !== null && reported !== null && reported !== asked && reported !== plan.route.aka;
   const result = node.result ?? null;
   return {
     minerId,

@@ -5,23 +5,24 @@ import { envFileTracked, stateDir } from "./config.mjs";
 import { anjomanPayer, redact } from "./payer.mjs";
 import { normalise } from "./receipt.mjs";
 import { evaluate } from "./rules.mjs";
+import { DEFAULT_SOURCES } from "./sources.mjs";
 
 /** @type {import("./payer.mjs").Plan[]} */
 export const PROBES = [
   {
     intent: "STOCK_PRICE_US_EQUITY",
     params: { ticker: "AAPL" },
-    route: { kind: "direct", minerId: "914003" },
+    route: { kind: "direct", minerId: DEFAULT_SOURCES.price_floor.minerId, aka: "914003" },
   },
   {
     intent: "REGULATORY_FILING_MONITOR_GENERAL",
     params: { entity: "CIK 0000320193 form 8-K", period: "last 90 days" },
-    route: { kind: "direct", minerId: "731003" },
+    route: { kind: "direct", minerId: DEFAULT_SOURCES.no_new_filing.minerId, aka: "731003" },
   },
   {
     intent: "FINANCIAL_DATA_GENERAL",
     params: { asset: "Apple Inc. (AAPL)" },
-    route: { kind: "direct", minerId: "774921" },
+    route: { kind: "direct", minerId: DEFAULT_SOURCES.market_cap_floor.minerId, aka: "774921" },
   },
 ];
 

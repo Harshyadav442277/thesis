@@ -2,6 +2,7 @@
 // confirm a finding or dispute it. It can never downgrade it.
 import { usd } from "./money.mjs";
 import { evaluate } from "./rules.mjs";
+import { DEFAULT_SOURCES } from "./sources.mjs";
 
 const TOLERANCE = 0.01;
 const SKEW_MS = 5 * 60_000;
@@ -55,7 +56,8 @@ function notProven(primary, second, signal, relatedParty) {
   if (signal.signalHash !== second.signalHash) return "the signal record is for another signal";
   if (signal.intent !== second.intent) return "the signal record is for another intent";
   if (String(signal.minerId) !== second.minerId) return "the signal record names a different miner";
-  const sameSlug = primary.minerName && signal.minerSlug === primary.minerName;
+  const source = Object.values(DEFAULT_SOURCES).find((s) => s.minerId === primary.minerId);
+  const sameSlug = (primary.minerName && signal.minerSlug === primary.minerName) || signal.minerSlug === source?.slug;
   if (String(signal.minerId) === primary.minerId || sameSlug) return "the signal record shows the same miner";
   if (relatedSignal(signal, relatedParty)) return "the signal record shows a related party";
   return null;

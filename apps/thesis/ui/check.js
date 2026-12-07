@@ -2,8 +2,6 @@
 // opinion on bad news about a number. No DOM and no globals; the rules arrive as `lib`.
 import { authorize, envelope, MAX_UUSDC, randomNonce, readQuote } from "./pay.js";
 
-export const RELATED = ["4433", "1900999000"];
-
 const SECOND = new Set(["price_floor", "market_cap_floor"]);
 const ADVERSE = new Set(["broken", "weakening"]);
 
@@ -20,13 +18,21 @@ export class Stop extends Error {}
 
 /**
  * One purchase. Asked for a price, signed once, sent once; never retried.
- * @param {{plan, signer: {address: string, sign: Function}, post: Function, lib, onSigned: Function, now?: Function}} ctx
+ * @param {{plan, signer: {address: string, sign: Function}, post: Function, lib, onSigned: Function,
+ *   minerFor: (id: string) => Promise<object|null>, now?: Function}} ctx
  */
-export async function buy({ plan, signer, post, lib, onSigned, now = Date.now }) {
+export async function buy({ plan, signer, post, lib, onSigned, minerFor, now = Date.now }) {
   const minerId = plan.route.kind === "direct" ? plan.route.minerId : null;
   const ask = { minerId, intent: plan.intent, params: plan.params };
   const why = (reply) => lib.errorText(reply.body) ?? `HTTP ${reply.status}`;
 
+  // Free, and before any signature: a number that moved to another miner must not be paid.
+  if (plan.route.slug) {
+    const miner = await minerFor(minerId).catch(() => null);
+    if (miner?.slug !== plan.route.slug || miner.activation_status !== "active") {
+      throw new Error(`Not bought: the node no longer lists #${minerId} as an active ${plan.route.slug}. Nothing was signed.`);
+    }
+  }
   const offer = await post(ask);
   if (offer.status !== 402) throw new Error(`No price from the node: ${why(offer)}`);
   const { message, authorization } = authorize(readQuote(offer.body, minerId), signer.address, now(), randomNonce());
@@ -57,7 +63,7 @@ export async function buy({ plan, signer, post, lib, onSigned, now = Date.now })
     }
     return { record, receipt: null };
   }
-  const receipt = lib.normalise({ body: reply.body }, { plan, relatedParty: RELATED });
+  const receipt = lib.normalise({ body: reply.body }, { plan, relatedParty: lib.RELATED_PARTY });
   Object.assign(record, {
     status: "settled",
     minerId: receipt.minerId,
@@ -82,10 +88,15 @@ async function secondOpinion(ctx, thesis, assumption, first, card) {
     { ...card, minerId: first.minerId, minerName: first.minerName, signalHash: first.signalHash },
     receipt,
     {
-      relatedParty: RELATED, assumption, thesis, signal,
+      relatedParty: lib.RELATED_PARTY, assumption, thesis, signal,
       binding: lib.unbound(signal, { boughtAt, usedHashes: [...usedHashes, first.signalHash], expectedPayer: address }),
     },
   );
+  // The signal record names who served it; label the purchase even if the reply did not.
+  if (lib.relatedSignal(signal, lib.RELATED_PARTY)) {
+    second.record.relatedParty = true;
+    ctx.onRelated?.(second.record, assumption);
+  }
   card.verification = compared.verification;
   card.reason = second.record.error ? `${card.reason}; second opinion failed: ${second.record.error}` : compared.reason;
 }

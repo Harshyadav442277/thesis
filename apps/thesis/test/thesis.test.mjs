@@ -35,7 +35,7 @@ const bad = [
   ["since format", (t) => (t.assumptions[1].since = "2026-13-01"), "assumptions[1].since"],
   ["since in the future", (t) => (t.assumptions[1].since = "2026-12-02"), "assumptions[1].since"],
   ["source type", (t) => (t.sources = { revenue: { minerId: "1" } }), "sources.revenue"],
-  ["source miner", (t) => (t.sources.price_floor.minerId = 914003), "sources.price_floor.minerId"],
+  ["source miner", (t) => (t.sources = { price_floor: { minerId: 6228 } }), "sources.price_floor.minerId"],
 ];
 for (const [name, change, field] of bad) {
   test(`validation refuses a bad ${name}`, () => {

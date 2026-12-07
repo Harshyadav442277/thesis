@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { RELATED_PARTY } from "../src/sources.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -23,7 +24,7 @@ test("config has defaults when nothing is set", () => {
     apiKey: "",
     backend: "https://backend.telegraphprotocol.com",
     node: "https://devnode.telegraphprotocol.com",
-    relatedParty: ["4433", "1900999000"],
+    relatedParty: RELATED_PARTY,
     expectedPayer: "",
     globalCapUsd: 2,
     mode: "FIXTURE",
@@ -37,7 +38,9 @@ test("the process environment wins over .env, and live sets the mode", () => {
   );
   const cfg = config({ live: true, dir: temp, env: { TELEGRAPH_NODE: "http://env/" } });
   assert.equal(cfg.globalCapUsd, 1.5);
-  assert.deepEqual(cfg.relatedParty, ["1", "2"]);
+  // A setting adds to the built-in list and cannot remove our own miner.
+  assert.deepEqual(cfg.relatedParty, [...RELATED_PARTY, "1", "2"]);
+  assert.ok(cfg.relatedParty.includes("6347") && cfg.relatedParty.includes("livecert"));
   assert.equal(cfg.node, "http://env");
   assert.equal(cfg.mode, "live");
 });

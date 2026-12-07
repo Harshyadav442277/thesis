@@ -48,9 +48,10 @@ export function catalogue(node) {
   return {
     getMiner,
     getIntent: (id) => getJson(`${node}/engine/v1/intents/${encodeURIComponent(id)}`),
-    /** The price to reserve, or null when the miner is unreadable or not active. */
-    async minerPrice(id) {
+    /** The price to reserve, or null when the miner is unreadable, not active or no longer called `slug`. */
+    async minerPrice(id, slug) {
       const miner = await getMiner(id);
+      if (slug && miner?.slug !== slug) return null;
       return miner?.activationStatus === "active" ? miner.priceUsd : null;
     },
     // Not cached: a signal's verification state is what the caller is checking.

@@ -4,14 +4,14 @@ import { RUN_CAP_UUSDC } from "/auto.js";
 import { SESSION_CAP_UUSDC, MAX_UUSDC, dollars } from "/pay.js";
 import { errorText, normalise, readSignal } from "/lib/receipt.mjs";
 import { evaluate } from "/lib/rules.mjs";
-import { planFor } from "/lib/sources.mjs";
-import { compare, unbound } from "/lib/verify.mjs";
+import { planFor, RELATED_PARTY } from "/lib/sources.mjs";
+import { compare, relatedSignal, unbound } from "/lib/verify.mjs";
 import { buildThesis } from "/thesis-builder.js";
 import { addCheck, lastFor, totalCost } from "/checks.js";
 import { $, play, statusCard, when } from "/views.js";
 import { account, onAccount, refreshBalances, walletSigner } from "/wallet.js";
 
-const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound };
+const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound, relatedSignal, RELATED_PARTY };
 const MAX_KEPT = 200;
 const state = { company: null, running: false, spent: 0, hooks: null, done: "" };
 
@@ -127,6 +127,11 @@ async function signalFor(hash) {
   return response.json();
 }
 
+async function minerFor(id) {
+  const response = await fetch(`/api/ledger?miner=${id}`);
+  return response.ok ? (await response.json()).miner ?? null : null;
+}
+
 /** The most one check of the current form can spend, in micro-USDC. Throws when there is nothing to check. */
 export const worstCost = () => worstCostUnits(thesisFromForm());
 
@@ -168,7 +173,7 @@ export async function run(signer = walletSigner(), auto = null) {
     let out;
     try {
       out = await buy({
-        lib, plan, signer, post,
+        lib, plan, signer, post, minerFor,
         onSigned: (units, record) => {
           // Counted when signed: a failed reply may still have charged.
           if (auto) runSpent += units;
@@ -197,7 +202,8 @@ export async function run(signer = walletSigner(), auto = null) {
   };
   let result;
   try {
-    result = await runCheck({ thesis, lib, purchase, signalFor, address: signer.address, usedHashes, onCard });
+    const onRelated = (record, assumption) => saveRecord(own(record, assumption.id));
+    result = await runCheck({ thesis, lib, purchase, signalFor, address: signer.address, usedHashes, onCard, onRelated });
   } catch (err) {
     result = { cards: shown, stopped: err instanceof Stop ? err.message : `Stopped: ${err.message}` };
   }

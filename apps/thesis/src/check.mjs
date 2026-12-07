@@ -14,7 +14,8 @@ export async function runCheck(file, { cfg, now = Date.now(), log = console.log,
     const plan = planFor(thesis, assumption, "primary", now);
     const { minerId } = plan.route;
     const miner = await reads.getMiner(minerId);
-    const price = miner?.activationStatus === "active" ? miner.priceUsd : null;
+    const renamed = plan.route.slug && miner && miner.slug !== plan.route.slug;
+    const price = miner?.activationStatus === "active" && !renamed ? miner.priceUsd : null;
     if (price === null) {
       known = false;
       warnings.push(`#${minerId} has no usable price: ${assumption.id} would not be bought`);

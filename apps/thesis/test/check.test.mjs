@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { errorText, normalise, readSignal } from "../src/receipt.mjs";
 import { evaluate } from "../src/rules.mjs";
-import { planFor } from "../src/sources.mjs";
-import { compare, unbound } from "../src/verify.mjs";
+import { planFor, RELATED_PARTY } from "../src/sources.mjs";
+import { compare, relatedSignal, unbound } from "../src/verify.mjs";
 import { buy, purchaseCount, runCheck, Stop, worstCostUnits } from "../ui/check.js";
 import { PAY_TO } from "../ui/pay.js";
 
-const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound };
+const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound, relatedSignal, RELATED_PARTY };
+const SLUGS = { 6228: "nightshift-stock", 5283: "counterproof-filing-monitor", 6220: "verireceipt" };
+const minerFor = async (id) => ({ slug: SLUGS[id], activation_status: "active" });
 const WALLET = "0xA27b61cA4377dBda503cFd941f08B4161bB0E3B9";
 const NOW = Date.parse("2026-12-01T12:00:00Z");
 const hash = (n) => `0x${String(n).repeat(64)}`;
@@ -61,7 +63,7 @@ const base = (post, extra = {}) => {
   });
   const onSigned = (units, record) => spent.push([units, record]);
   const { sign: _own, ...rest } = extra;
-  return { signed, spent, ctx: { lib, address: WALLET, signer: { address: WALLET, sign }, post, onSigned, now: () => NOW, ...rest } };
+  return { signed, spent, ctx: { lib, address: WALLET, signer: { address: WALLET, sign }, post, onSigned, minerFor, now: () => NOW, ...rest } };
 };
 
 test("counts and worst cost: a number can add a second opinion, a filing cannot", () => {
@@ -70,7 +72,7 @@ test("counts and worst cost: a number can add a second opinion, a filing cannot"
 });
 
 test("a purchase signs once, sends once and records the receipt", async () => {
-  const { post, calls } = node([answer("914003", "nightshift-stock", "AAPL", 290, hash("a"))]);
+  const { post, calls } = node([answer("6228", "nightshift-stock", "AAPL", 290, hash("a"))]);
   const { ctx, signed, spent } = base(post);
   const plan = planFor(thesis, thesis.assumptions[0]);
   const { record, receipt } = await buy({ ...ctx, plan });
@@ -119,7 +121,7 @@ test("a failure after signing is shown, counted and never retried", async () => 
 
 test("a broken price buys one routed second opinion and is confirmed by a verified, bound signal record", async () => {
   const { post, calls } = node([
-    answer("914003", "nightshift-stock", "AAPL", 290, hash("a")),
+    answer("6228", "nightshift-stock", "AAPL", 290, hash("a")),
     answer("40008", "CNBC Quote AAPL", "AAPL", 291, hash("b")),
     { status: 200, body: { result: { filings: [], urls: [], filing_count: 0 } } },
   ]);
@@ -135,7 +137,7 @@ test("a broken price buys one routed second opinion and is confirmed by a verifi
   assert.equal(result.stopped, null);
   assert.equal(cards[0].status, "broken");
   assert.equal(cards[0].verification, "confirmed");
-  assert.deepEqual(calls.filter((c) => c.payment).map((c) => c.minerId), ["914003", null, "731003"]);
+  assert.deepEqual(calls.filter((c) => c.payment).map((c) => c.minerId), ["6228", null, "5283"]);
   assert.equal(cards.length, 2, "the filing reason is still checked");
   assert.equal(cards[1].status, "holding");
 });
@@ -154,7 +156,7 @@ test("a signature refusal stops the run and reports the reasons not reached", as
 
 test("an unreadable signal record leaves the second opinion unconfirmed", async () => {
   const { post } = node([
-    answer("914003", "nightshift-stock", "AAPL", 290, hash("a")),
+    answer("6228", "nightshift-stock", "AAPL", 290, hash("a")),
     answer("40008", "CNBC Quote AAPL", "AAPL", 291, hash("b")),
     { status: 200, body: { result: { filings: [], urls: [], filing_count: 0 } } },
   ]);
@@ -166,4 +168,42 @@ test("an unreadable signal record leaves the second opinion unconfirmed", async 
   });
   assert.equal(cards[0].verification, "unconfirmed");
   assert.match(cards[0].reason, /signal record could not be read/);
+});
+
+test("a number the node now lists under another name is not paid: nothing is quoted or signed", async () => {
+  for (const listed of [null, { slug: "someone-else", activation_status: "active" }, { slug: "nightshift-stock", activation_status: "inactive" }]) {
+    const { post, calls } = node([]);
+    const { ctx, signed } = base(post, { minerFor: async () => listed });
+    await assert.rejects(() => buy({ ...ctx, plan: planFor(thesis, thesis.assumptions[0]) }), /Nothing was signed/);
+    assert.equal(signed.length, 0);
+    assert.equal(calls.length, 0);
+  }
+});
+
+test("a reply under the miner's earlier number is still that miner", async () => {
+  const { post } = node([answer("914003", "Nightshift", "AAPL", 330, hash("a"))]);
+  const plan = planFor(thesis, thesis.assumptions[0]);
+  assert.equal(plan.route.aka, "914003");
+  const { receipt } = await buy({ ...base(post).ctx, plan });
+  assert.equal(receipt.mismatch, false);
+});
+
+test("a second opinion served by our own miner confirms nothing and is labelled", async () => {
+  const { post } = node([
+    answer("6228", "Nightshift", "AAPL", 290, hash("a")),
+    answer("6347", "LiveCert", "AAPL", 291, hash("b")),
+    { status: 200, body: { result: { filings: [], urls: [], filing_count: 0 } } },
+  ]);
+  const signal = { signal: { signal_hash: hash("b"), subnet_id: "6347", miner_slug: "livecert", intent_id: "STOCK_PRICE_US_EQUITY", wallet_address: WALLET.toLowerCase(), created_at: new Date(NOW + 1000).toISOString() }, verification: { verified: true } };
+  const { ctx } = base(post);
+  const cards = [];
+  const labelled = [];
+  await runCheck({
+    ...ctx, thesis, purchase: (plan) => buy({ ...ctx, plan }), signalFor: async () => signal, usedHashes: [],
+    onCard: (c) => cards.push(c), onRelated: (record) => labelled.push(record),
+  });
+  assert.equal(cards[0].verification, "unconfirmed");
+  assert.match(cards[0].reason, /related party/);
+  assert.equal(labelled.length, 1);
+  assert.equal(labelled[0].relatedParty, true);
 });

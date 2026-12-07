@@ -1,5 +1,6 @@
 // Configuration. Nothing here prints or logs a value read from the environment.
 import { execFileSync } from "node:child_process";
+import { RELATED_PARTY } from "./sources.mjs";
 import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -79,10 +80,11 @@ export function config({ live = false, dir = APP_DIR, env = process.env } = {}) 
     apiKey: get("TELEGRAPH_API_KEY"),
     backend: url("TELEGRAPH_BACKEND", "https://backend.telegraphprotocol.com"),
     node: url("TELEGRAPH_NODE", "https://devnode.telegraphprotocol.com"),
-    relatedParty: get("THESIS_RELATED_PARTY_MINERS", "4433,1900999000")
+    // The setting adds to the built-in list; it can never remove our own miner from it.
+    relatedParty: [...new Set([...RELATED_PARTY, ...get("THESIS_RELATED_PARTY_MINERS")
       .split(",")
       .map((id) => id.trim())
-      .filter(Boolean),
+      .filter(Boolean)])],
     expectedPayer: get("THESIS_EXPECTED_PAYER"),
     globalCapUsd,
     mode: live ? "live" : "FIXTURE",

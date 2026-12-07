@@ -26,6 +26,5 @@
       "threshold_usd": 4500000000000,
       "warn_pct": 5
     }
-  ],
-  "sources": { "price_floor": { "minerId": "914003" } }
+  ]
 }

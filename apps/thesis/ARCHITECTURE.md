@@ -37,7 +37,7 @@ assumptions.
 | D3 | **Primary source is a direct ask to a named third-party miner** for each assumption type; the routed (ranked) ask is used for verification | Rank-1 routed miners returned junk for company queries on 2026-11-30: `reg-fedreg-agencies` gave an agency list, `praman-compliance-miner` gave other companies' 10-Qs for "Circle", and `newswire-search` checked NASA and EFF for Coinbase |
 | D4 | **No LLM.** Every rule is a numeric or string comparison | Findings must be reproducible and must never be invented; there is no paid model key |
 | D5 | Fixture mode is the default; spending needs `--live` | A run with no flags can never spend money or produce output that looks like evidence |
-| D6 | Related-party miners come from a config list (default `["4433"]`, LiveCert) | Never force-routed. When routing lands on one, the purchase is labelled, and it never counts as independent verification |
+| D6 | Related-party miners come from a built-in list (`src/sources.mjs`; LiveCert is #6347) that config can only extend | Never force-routed. When routing lands on one, the purchase is labelled, and it never counts as independent verification |
 
 **Payer comparison (D2).** x402 signs each payment locally with `EVM_PRIVATE_KEY`. Under the owner's
 identity rule that key is the main wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`, used as a hot key.
@@ -50,9 +50,9 @@ balance small is the outer spending cap. **Owner decision O-1** in PHASES.md (no
 
 | Assumption type | Intent | Canonical params | Primary miner (direct) | Verification |
 |---|---|---|---|---|
-| `price_floor` | `STOCK_PRICE_US_EQUITY` (deterministic, `price_usd` scored) | `{ticker}` | `nightshift-stock` #914003 | routed ask, same intent |
-| `no_new_filing` | `REGULATORY_FILING_MONITOR_GENERAL` | `{entity:"CIK <10 digits> form <FORM>", period:"last <N> days"}` | `counterproof-filing-monitor` #731003 | none needed: a filing URL under `sec.gov/Archives/edgar/data/<cik>/` is the primary source |
-| `market_cap_floor` | `FINANCIAL_DATA_GENERAL` (`market_cap_usd` scored) | `{asset}` | `verireceipt` #774921 | routed ask, same intent |
+| `price_floor` | `STOCK_PRICE_US_EQUITY` (deterministic, `price_usd` scored) | `{ticker}` | `nightshift-stock` #6228 | routed ask, same intent |
+| `no_new_filing` | `REGULATORY_FILING_MONITOR_GENERAL` | `{entity:"CIK <10 digits> form <FORM>", period:"last <N> days"}` | `counterproof-filing-monitor` #5283 | none needed: a filing URL under `sec.gov/Archives/edgar/data/<cik>/` is the primary source |
+| `market_cap_floor` | `FINANCIAL_DATA_GENERAL` (`market_cap_usd` scored) | `{asset}` | `verireceipt` #6220 | routed ask, same intent |
 
 Stretch only: `NEWS_SEARCH_GENERAL`. Every news answer for a listed company in the feed was empty or
 irrelevant. Not used: `FACT_CHECK_GENERAL`, where 23 of 25 feed rows went to `txlens` and mostly said
@@ -119,7 +119,7 @@ pays. `backend` defaults to `https://backend.telegraphprotocol.com`. The documen
   `THESIS_STATE_DIR` if set, else `path.join(process.env.LOCALAPPDATA ?? os.homedir(), "thesis-state")`. Always
   absolute, never cwd-relative, and outside OneDrive. The CLI, the owner and OpenClaw share one ledger. Tests
   and acceptance commands set `THESIS_STATE_DIR` to a fresh temp directory.
-- **Related party** defaults to `4433,1900999000` (our miner, and `referenceforge-numeric`, labelled
+- **Related party** is built in: LiveCert (#6347, #6126) and `referenceforge-numeric` (#6170, labelled
   conservatively). The label reads `[RELATED PARTY]`, not "our miner".
 - **Missing `result.asset`** on a market-cap answer → `unknown`.
 - **`NO_REPLY`** is the whole output, with no banner.

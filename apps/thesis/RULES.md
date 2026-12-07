@@ -59,5 +59,5 @@ Demo flow: problem → Telegraph request → intelligence and provider evidence 
 ## Disqualifying (§10)
 
 Fake receipts, manufactured adoption or requests, self-dealing presented as external demand, undisclosed related
-teams or wallets. This team also runs the LiveCert miner (id 4433): any purchase routed to it is **related-party**
+teams or wallets. This team also runs the LiveCert miner (registration 6347; id 4433 until early December): any purchase routed to it is **related-party**
 and is labelled so in every receipt and document.

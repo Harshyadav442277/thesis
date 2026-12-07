@@ -3,7 +3,7 @@
 
 const NODE = "https://devnode.telegraphprotocol.com/engine/v1/ask";
 const INTENTS = new Set(["STOCK_PRICE_US_EQUITY", "REGULATORY_FILING_MONITOR_GENERAL", "FINANCIAL_DATA_GENERAL"]);
-const MINERS = new Set(["914003", "731003", "774921"]);
+const MINERS = new Set(["6228", "5283", "6220"]);
 const PARAMS = new Set(["ticker", "asset", "entity", "period"]);
 const MAX_BODY = 4096;
 const TIMEOUT_MS = 58_000;

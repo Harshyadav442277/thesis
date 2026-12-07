@@ -13,7 +13,7 @@ const file = fileURLToPath(new URL("../theses/aapl.example.json", import.meta.ur
 const NOW = Date.parse("2026-12-01T12:00:00Z");
 const HOUR = 3_600_000;
 const cfg = {
-  apiKey: "", globalCapUsd: 2, relatedParty: ["4433", "1900999000"], expectedPayer: "",
+  apiKey: "", globalCapUsd: 2, relatedParty: ["6347", "1900999000"], expectedPayer: "",
   node: "https://node.invalid", backend: "https://backend.invalid",
 };
 const realFetch = globalThis.fetch;
@@ -88,7 +88,7 @@ test("disagreeing sources never downgrade the adverse status", async () => {
   await run();
   const { text } = await run({ scenario: "contradiction" });
   assert.match(text, /HOLDING → BROKEN \(contradicted\)/);
-  assert.match(text, /sources disagree: \$290\.00 \(nightshift-stock #914003\) vs \$330\.00/);
+  assert.match(text, /sources disagree: \$290\.00 \(nightshift-stock #6228\) vs \$330\.00/);
 });
 
 test("a change of verification alone is a finding", async () => {
@@ -122,7 +122,7 @@ test("a related-party second source does not confirm", async () => {
   await run();
   const { text } = await run({ scenario: "relatedverify" });
   assert.match(text, /HOLDING → BROKEN \(unconfirmed\)/);
-  assert.match(text, /routed → livecert #4433 sig FIXTURE-\d+ \[RELATED PARTY\]/);
+  assert.match(text, /routed → livecert #6347 sig FIXTURE-\d+ \[RELATED PARTY\]/);
 });
 
 test("a cap skips the verify purchase and keeps the primary status", async () => {
@@ -244,7 +244,7 @@ test("receipts are labelled and list each purchase", async () => {
 test("verify prints the record and warns on another payer", async () => {
   const hash = `0x${"a".repeat(64)}`;
   const record = {
-    signal: { miner_slug: "m", subnet_id: "4433", intent_id: "I", wallet_address: "0xABC" },
+    signal: { miner_slug: "m", subnet_id: "6347", intent_id: "I", wallet_address: "0xABC" },
     verification: { verified: true },
   };
   const lines = [];
@@ -253,7 +253,7 @@ test("verify prints the record and warns on another payer", async () => {
     log: (line) => lines.push(line),
   };
   assert.equal(await runVerify(hash, options), 0);
-  assert.match(lines.join("\n"), /miner m #4433\nintent I\nwallet_address 0xABC\nverified true\n\[RELATED PARTY\]\nwarning:/);
+  assert.match(lines.join("\n"), /miner m #6347\nintent I\nwallet_address 0xABC\nverified true\n\[RELATED PARTY\]\nwarning:/);
   lines.length = 0;
   await runVerify(hash, { ...options, cfg: { ...cfg, expectedPayer: "0xabc" } });
   assert.doesNotMatch(lines.join("\n"), /warning/);

@@ -4,11 +4,11 @@ import { test } from "node:test";
 import { allowed, foreign, forward } from "../relay/ask.mjs";
 import { forward as ledger, target } from "../relay/ledger.mjs";
 
-const GOOD = { minerId: "914003", intent: "STOCK_PRICE_US_EQUITY", params: { ticker: "AAPL" } };
+const GOOD = { minerId: "6228", intent: "STOCK_PRICE_US_EQUITY", params: { ticker: "AAPL" } };
 
 test("allowed requests are forwarded to the right node address with only intent and params", () => {
   assert.deepEqual(allowed(GOOD), {
-    url: "https://devnode.telegraphprotocol.com/engine/v1/ask/914003",
+    url: "https://devnode.telegraphprotocol.com/engine/v1/ask/6228",
     body: { intent: "STOCK_PRICE_US_EQUITY", params: { ticker: "AAPL" } }, payment: undefined,
   });
   assert.equal(allowed({ ...GOOD, minerId: null }).url, "https://devnode.telegraphprotocol.com/engine/v1/ask");
@@ -38,7 +38,7 @@ test("forward sends the payment header once and decodes the receipt header", asy
   const receipt = { receipt_hash: "0xaa", amount_uusdc: 10000 };
   const send = async (url, init) => {
     calls.push({ url, init });
-    return new Response(JSON.stringify({ miner_id: "914003" }), {
+    return new Response(JSON.stringify({ miner_id: "6228" }), {
       status: 200,
       headers: { "x-payment-response": Buffer.from(JSON.stringify(receipt)).toString("base64") },
     });
@@ -47,7 +47,7 @@ test("forward sends the payment header once and decodes the receipt header", asy
   assert.equal(calls.length, 1);
   assert.equal(calls[0].init.headers["X-PAYMENT"], "YWJj");
   assert.equal(calls[0].init.body, JSON.stringify({ intent: GOOD.intent, params: GOOD.params }));
-  assert.deepEqual(out, { code: 200, json: { status: 200, body: { miner_id: "914003" }, receipt } });
+  assert.deepEqual(out, { code: 200, json: { status: 200, body: { miner_id: "6228" }, receipt } });
 
   const none = await forward(GOOD, async () => new Response('{"accepts":[]}', { status: 402 }));
   assert.deepEqual(none.json, { status: 402, body: { accepts: [] }, receipt: null });
@@ -71,7 +71,8 @@ test("ledger reads only an address or a signal hash", async () => {
   assert.equal(target(q(`address=${address}`)), `https://devnode.telegraphprotocol.com/v1/ledger/account/${address}`);
   const hash = `0x${"a1".repeat(32)}`;
   assert.equal(target(q(`signal=${hash}`)), `https://devnode.telegraphprotocol.com/engine/v1/signal/${hash}`);
-  for (const bad of ["", "address=0x12", "address=../x", "signal=0x12", `signal=${hash}/../x`]) {
+  assert.equal(target(q("miner=6228")), "https://devnode.telegraphprotocol.com/api/miners/6228");
+  for (const bad of ["", "miner=", "miner=../x", "miner=1/../2", "miner=nightshift", "address=0x12", "address=../x", "signal=0x12", `signal=${hash}/../x`]) {
     assert.equal(target(q(bad)), null, bad);
   }
   const out = await ledger(q(`address=${address}`), async () => new Response('{"available":"0"}', { status: 200 }));

@@ -12,7 +12,7 @@ const [price, filing, mcap] = thesis.assumptions;
 
 test("primary plans are direct asks with canonical params and no thesis text", () => {
   const plans = thesis.assumptions.map((a) => planFor(thesis, a, "primary", NOW));
-  assert.deepEqual(plans.map((p) => p.route.minerId), ["914003", "731003", "774921"]);
+  assert.deepEqual(plans.map((p) => p.route.minerId), ["6228", "5283", "6220"]);
   assert.deepEqual(plans.map((p) => p.params), [
     { ticker: "AAPL" },
     { entity: "CIK 0000320193 form 8-K", period: "last 31 days" },
@@ -35,15 +35,23 @@ test("a thesis can override a miner", () => {
 test("check prints three plan lines, the worst case and a related-party warning", async () => {
   const lines = [];
   const reads = {
-    getMiner: async () => ({ slug: "stub", activationStatus: "active", priceUsd: 0.01 }),
+    getMiner: async (id) => ({ slug: { 6228: "nightshift-stock", 5283: "counterproof-filing-monitor", 6220: "verireceipt" }[id], activationStatus: "active", priceUsd: 0.01 }),
     getIntent: async () => ({}),
   };
-  const cfg = { relatedParty: ["774921"], globalCapUsd: 2 };
+  const cfg = { relatedParty: ["6220"], globalCapUsd: 2 };
   const code = await runCheck(file, { cfg, now: NOW, reads, log: (line) => lines.push(line) });
   assert.equal(code, 0);
   assert.equal(lines.filter((line) => line.startsWith("- ")).length, 3);
   assert.match(lines.join("\n"), /worst case per run: \$0\.55;/);
-  assert.match(lines.join("\n"), /warning: #774921 is a RELATED PARTY/);
+  assert.match(lines.join("\n"), /warning: #6220 is a RELATED PARTY/);
+});
+
+test("check refuses a number the node now lists under another name", async () => {
+  const reads = { getMiner: async () => ({ slug: "someone-else", activationStatus: "active", priceUsd: 0.01 }), getIntent: async () => ({}) };
+  const lines = [];
+  const code = await runCheck(file, { cfg: { relatedParty: [], globalCapUsd: 2 }, now: NOW, reads, log: (line) => lines.push(line) });
+  assert.equal(code, 1);
+  assert.match(lines.join(" "), /would not be bought/);
 });
 
 test("check says the worst case is unknown when a miner is not active", async () => {

@@ -72,7 +72,7 @@ export async function purchase(ctx, assumption, plan) {
     return done("gave_up", current, "already failed twice in this window");
   }
 
-  const quoted = plan.route.kind === "direct" ? await ctx.priceFor(plan.route.minerId) : RESERVE_ROUTED_USD;
+  const quoted = plan.route.kind === "direct" ? await ctx.priceFor(plan.route.minerId, plan.route.slug) : RESERVE_ROUTED_USD;
   // Zero, negative, missing and non-numeric prices are all refused.
   if (!(Number.isFinite(quoted) && quoted > 0)) {
     return done("no_price", null, `miner ${plan.route.minerId} is not active or its price is unreadable`);

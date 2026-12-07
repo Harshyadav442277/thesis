@@ -2,7 +2,7 @@
   "_fixture": "NOT TELEGRAPH EVIDENCE",
   "_shape": "from docs",
   "result": {
-    "miner_id": "4433",
+    "miner_id": "6347",
     "miner_name": "livecert",
     "intent": "STOCK_PRICE_US_EQUITY",
     "result_shape": "intent",
@@ -21,7 +21,7 @@
   "_signal": {
     "signal": {
       "signal_hash": "FIXTURE-16",
-      "subnet_id": "4433",
+      "subnet_id": "6347",
       "miner_slug": "livecert",
       "intent_id": "STOCK_PRICE_US_EQUITY"
     },

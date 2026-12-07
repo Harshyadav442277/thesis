@@ -154,9 +154,10 @@ one by one.
 
 ## Related party
 
-Our own miner is **LiveCert #4433**. Thesis never routes to it on purpose. Any answer from a listed
+Our own miner is **LiveCert, registration #6347** (before it, #6126). Thesis never routes to it on purpose. Any answer from a listed
 related party is labelled `[RELATED PARTY]`, never counts as independent, and alone cannot support a
-status. The default list is `4433,1900999000`; the second is labelled as a precaution.
+status. The built-in list ([src/sources.mjs](src/sources.mjs)) also holds `referenceforge-numeric` (#6170), labelled as
+a precaution. `THESIS_RELATED_PARTY_MINERS` can add to the list but cannot shorten it.
 
 ## Reuse disclosure
 
