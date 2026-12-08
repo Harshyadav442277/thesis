@@ -1,0 +1,67 @@
+[
+  {
+    "ask": "finRouted",
+    "at": "2026-12-08T06:58:32.165Z",
+    "http": 400,
+    "miner": null,
+    "cost_usd": 0,
+    "input": null,
+    "answer": null,
+    "signal_hash": null,
+    "refused": "Payment was rejected: insufficient escrow for delivery: unbilled=200000 μUSDC + price=10020000 μUSDC > balance=6500000 μUSDC"
+  },
+  {
+    "ask": "finVeri",
+    "at": "2026-12-08T06:58:32.165Z",
+    "http": 200,
+    "miner": "6220",
+    "cost_usd": 0.01,
+    "input": {
+      "asset": "Apple Inc. (AAPL) annual total revenue, SEC 10-K, us-gaap"
+    },
+    "answer": {
+      "asset": "Apple Inc. (AAPL) annual total revenue, SEC 10-K, us-gaap",
+      "market_cap_usd": null,
+      "volume_24h_usd": null,
+      "metrics": null,
+      "as_of": "2026-12-08T06:58:35.427Z"
+    },
+    "signal_hash": "0x2aa0c3539a18037bd17ed5ecea1f4572b456a1ffbf7e3d137dd28db0e324564f"
+  },
+  {
+    "ask": "fact6183",
+    "at": "2026-12-08T06:58:32.142Z",
+    "http": 200,
+    "miner": "6183",
+    "cost_usd": 0.01,
+    "input": {
+      "claim": "Apple Inc. (AAPL) total revenue increased in its most recent fiscal year compared with the year before."
+    },
+    "answer": {
+      "claim": "Apple Inc. (AAPL) total revenue increased in its most recent fiscal year compared with the year before.",
+      "verdict": "Unverified",
+      "reasoning": "The claim says Apple’s total revenue rose in its most recent fiscal year versus the prior year. The provided passages from en.wikipedia.org mention Apple’s historic revenue in 2010 and 2011 and general company info, but none give data for the latest fiscal year or a year‑over‑year comparison. Because there is no credible, relevant evidence directly addressing the claim, it remains unverified.",
+      "sources": null
+    },
+    "signal_hash": "0x0614ef19b366d540fa82f8a234fe9b116cdb26ae451f4fd6a59c31d55d795dd9"
+  },
+  {
+    "ask": "factRouted",
+    "at": "2026-12-08T06:58:32.164Z",
+    "http": 200,
+    "miner": "6255",
+    "cost_usd": 0.01,
+    "input": {
+      "claim": "Apple Inc. (AAPL) total revenue increased in its most recent fiscal year compared with the year before."
+    },
+    "answer": {
+      "claim": "Apple Inc. (AAPL) total revenue increased in its most recent fiscal year compared with the year before.",
+      "verdict": "False",
+      "reasoning": "Apple’s 2023 fiscal year (ended September 30, 2023) revenue was $383.3 billion, which is lower than the $394.3 billion reported for the 2022 fiscal year. Therefore total revenue did not increase in the most recent year. The Wikipedia page for Apple Inc. lists these figures, confirming the decline.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Apple_Inc."
+      ]
+    },
+    "signal_hash": "0x9b2ce04bb4616a26651cf59e7425d17b0a2e76dd5c5fe144d1c980609f7d402a"
+  }
+]

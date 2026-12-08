@@ -380,3 +380,6 @@ were bought. This closes "no purchase signed by a real browser wallet".
 - **Limit:** the free check is not part of scheduled runs and raises no notification.
 - **Removed from the web form:** the market value alert. Market value is price times share count, so it repeated the
   price alert. The command line and MCP still accept it.
+
+- **OPEN:** paying from a browser wallet was not re-run after the 07:00 UTC form change. Answers to the test asks:
+  evidence/fundamentals-probe-2026-12-08/answers.json.
