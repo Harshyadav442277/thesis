@@ -75,9 +75,10 @@ rmSync(SITE, { recursive: true, force: true });
 mkdirSync(SITE, { recursive: true });
 const SCREEN = [
   "app.css", "app.js", "views.js", "wallet.js", "flow.js", "check.js", "pay.js", "signers.js", "auto.js", "spender.js",
-  "search.js", "reasons.js", "shell.js", "checks.js", "thesis-builder.js", "companies.json", "vendor/signer.js",
+  "search.js", "audit-card.js", "shell.js", "checks.js", "thesis-builder.js", "companies.json", "vendor/signer.js",
 ];
 for (const name of SCREEN) cpSync(path.join(UI, name), path.join(SITE, name), { recursive: true });
+if (existsSync(path.join(UI, "audit-example.json"))) cpSync(path.join(UI, "audit-example.json"), path.join(SITE, "audit-example.json"));
 // One copy of the rules: the browser runs the same files as the command line.
 for (const name of LIB) cpSync(path.join(APP_DIR, "src", name), path.join(SITE, "lib", name));
 for (const name of ["ask.mjs", "ledger.mjs", "facts.mjs"]) cpSync(path.join(RELAY, name), path.join(SITE, "api", name));

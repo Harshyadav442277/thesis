@@ -1,5 +1,6 @@
 // Which intent, params and miner each assumption type buys. Only these values leave the machine:
-// ticker, CIK, form, period and company name. Never the thesis text or its thresholds.
+// ticker, CIK, form, period and company name, never thresholds. Written assumptions are the exception: their text
+// is sent to miners (audit.mjs) and is publicly visible.
 import { daysSince } from "./days.mjs";
 
 // `minerId` is the node's registration number, `slug` its name. A purchase is refused unless the node still

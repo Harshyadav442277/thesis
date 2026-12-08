@@ -1,4 +1,5 @@
 // `thesis check`: validate the file and show what a run would buy. Free, no key.
+import { auditCount, AUDIT_SOURCES } from "./audit.mjs";
 import { catalogue } from "./catalogue.mjs";
 import { micro, RESERVE_ROUTED_USD, usd } from "./money.mjs";
 import { planFor } from "./sources.mjs";
@@ -10,7 +11,22 @@ export async function runCheck(file, { cfg, now = Date.now(), log = console.log,
   const warnings = [];
   let worst = 0;
   let known = true;
-  for (const assumption of thesis.assumptions) {
+  const claims = thesis.assumptions.filter((a) => a.type === "claim");
+  if (claims.length) {
+    for (const [step, source] of Object.entries(AUDIT_SOURCES)) {
+      const miner = await reads.getMiner(source.minerId);
+      const usable = miner?.activationStatus === "active" && miner.slug === source.slug && miner.priceUsd !== null;
+      if (!usable) {
+        known = false;
+        warnings.push(`#${source.minerId} ${source.slug} is not usable: the ${step} step would not be bought`);
+      }
+      log(`- ${step}: ${source.intent} -> direct #${source.minerId} ${source.slug}`);
+    }
+    worst += micro(0.01) * auditCount(claims.length);
+    for (const claim of claims) log(`- ${claim.id} (sent to miners): ${claim.text}`);
+    log(`audit of ${claims.length} written assumption(s): up to ${auditCount(claims.length)} purchases`);
+  }
+  for (const assumption of thesis.assumptions.filter((a) => a.type !== "claim")) {
     const plan = planFor(thesis, assumption, "primary", now);
     const { minerId } = plan.route;
     const miner = await reads.getMiner(minerId);

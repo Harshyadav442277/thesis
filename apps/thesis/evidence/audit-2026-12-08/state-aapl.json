@@ -1,0 +1,177 @@
+{
+  "thesisId": "audit-aapl",
+  "updatedAt": "2026-12-08T07:58:14.875Z",
+  "assumptions": {
+    "claim-1": {
+      "status": "holding",
+      "since": "2026-12-08T07:54:53.297Z",
+      "lastEvidenceKeys": [
+        "587c6cfc22dca510d4262528622dcf81dab7dabb836f7135bf2ba1c796f5edb5",
+        "1a95e4b5f17f71d99450fd8c0f70da8480228fb8ba435f3d06a3feaf80e044a9",
+        "e7f0a3c0c5e3de6007cdf19f4c58226548680b06ff35a31e24b9f975dcb4d443",
+        "6553ad6554cf941adbe8b1b1ff437b21d3f0e4c2c601860fdbe65f1f7b9ee4e3",
+        "ba768c664acc704921008966737b03046fa97915d069d524f96950fe71f50731",
+        "11b0a77a9c71b6aa7668747a5e545d8670af319f1e86c1118cb3ae3566ad7ae2"
+      ],
+      "observed": {
+        "value": 0,
+        "unit": "points against",
+        "urls": []
+      },
+      "verification": "n/a",
+      "audit": {
+        "id": "claim-1",
+        "text": "Total sales keep growing",
+        "status": "holding",
+        "reason": "0 against, 0 disputed, 6 for",
+        "against": [],
+        "disputed": [],
+        "support": [
+          {
+            "kind": "report",
+            "text": "Company report: Sales $478.8B (year to 2026-09-26), against $416.2B a year earlier (+15.1%)",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+            "signalHash": null,
+            "topic": "sales",
+            "severe": true
+          },
+          {
+            "kind": "research",
+            "text": "Apple’s total sales have resumed growth, rising 15.1% in FY2026 and showing 15‑17% year‑over‑year increases in each of the first three quarters of its 2026 fiscal year.",
+            "url": "https://stockstory.org/us/stocks/nasdaq/aapl/news/earnings/apples-nasdaqaapl-q2-cy2026-sales-top-estimates",
+            "signalHash": "0xf4fc9f9dcf40638002253d76a149bae168af7e0170f31370e374c5644c01ecfb",
+            "sources": [
+              "https://stockstory.org/us/stocks/nasdaq/aapl/news/earnings/apples-nasdaqaapl-q2-cy2026-sales-top-estimates",
+              "https://www.tradingview.com/news/stockstory:cae3b3b2d094b:0-apple-s-nasdaq-aapl-q2-cy2026-sales-top-estimates",
+              "https://synthosresearch.com/AAPL"
+            ]
+          },
+          {
+            "kind": "research",
+            "text": "Quarterly product revenue was up 18.1% YoY in Q2 and annualized revenue growth reached about 10.7% over the last two years, confirming an accelerating sales trend.",
+            "url": "https://stockstory.org/us/stocks/nasdaq/aapl/news/earnings/apples-nasdaqaapl-q2-cy2026-sales-top-estimates",
+            "signalHash": "0xf4fc9f9dcf40638002253d76a149bae168af7e0170f31370e374c5644c01ecfb",
+            "sources": [
+              "https://stockstory.org/us/stocks/nasdaq/aapl/news/earnings/apples-nasdaqaapl-q2-cy2026-sales-top-estimates",
+              "https://www.tradingview.com/news/stockstory:cae3b3b2d094b:0-apple-s-nasdaq-aapl-q2-cy2026-sales-top-estimates",
+              "https://synthosresearch.com/AAPL"
+            ]
+          },
+          {
+            "kind": "news",
+            "text": "Apple’s Performance Surpasses Wall Street Predictions Due to Robust iPhone Sales (rswebsols.com, 13 November 2026)",
+            "url": null,
+            "signalHash": "0x7fa1851dac342c6182d16adcf1282ba3700a4645ce228a8c36bc683a6fc2f088"
+          },
+          {
+            "kind": "news",
+            "text": "apple sales trends (accio.com, 14 November 2026)",
+            "url": null,
+            "signalHash": "0x7fa1851dac342c6182d16adcf1282ba3700a4645ce228a8c36bc683a6fc2f088"
+          },
+          {
+            "kind": "accounts",
+            "text": "Latest annual accounts: revenue $478,834,000,000 USD for 2025-09-28 through 2026-09-26 (10-K filed 2026-11-03); net income $132,175,000,000 USD for 2025-09-28 through 2026-09-26 (10-K filed ",
+            "url": null,
+            "signalHash": "0xb88c9d3a364e17a7ee703a73bd9c5e5b0c46985ca64688aa9ab4a2e5d11b8e14"
+          }
+        ],
+        "factcheck": {
+          "verdict": "Unverified",
+          "reasoning": "No usable source evidence was retrieved for a supported assertion. Missing coverage or retrieval failure does not establish falsity.",
+          "counted": false,
+          "signalHash": "0x8ac99896aef434b98650dd19ebbdbd97df624d6cd83a0191a7e92b5110f6d544"
+        },
+        "tone": {
+          "sentiment": "Positive",
+          "score": 0.97,
+          "signalHash": "0xbbe2931a5418e19c825e3c4b2bfc44cf46227a9fa686589fa7f4c8805686c211"
+        },
+        "judges": [
+          {
+            "miner": "txlens",
+            "signalHashes": [
+              "0x44821d781fb1575a931e3fe843ed14228fa54ee7d21a3659ca58f092448a2ec8"
+            ],
+            "answered": 1,
+            "parts": 1
+          },
+          {
+            "miner": "telegraph-intent-miner",
+            "signalHashes": [
+              "0x58d0358e8b92690b61df97ee6055329d2fad4a1aa6847b25fa0dd75428e54363"
+            ],
+            "answered": 1,
+            "parts": 1
+          }
+        ],
+        "looked": 11
+      }
+    },
+    "claim-2": {
+      "status": "unknown",
+      "since": "2026-12-08T07:58:14.875Z",
+      "lastEvidenceKeys": [
+        "0167abc3feaa364933c1b86bfa7cf0935ba226a439828bddf327b50a749145c8",
+        "84dab4a4dd67ab8a0ca63062574979eeab94d21980a7b70b961422457526cae2",
+        "97667feb1572569df152a746fdabd25ecc0ac939bfe0031dc60b0720d7fa70ba",
+        "b0f965703b033bcb8c3e23af3ce83a41392fee6345addca3ebae4080d68ccb4b",
+        "fed1afff17fb2df8ab64b9c24d8443cf842fe33b86aee3fd6d5313dc49fdf46b",
+        "cb3a7d31925d99444fe108cde18d0753dbb6071ba832385c78f55c047bea3d6b",
+        "513fc248911fd7d95e45f40a63c815506840fdc501ce466815e81b8bb540f5a6",
+        "f8bc4d6740205b951bfd384bcaf80b52ad7d48a1b3b15d5dd3c6f450a6009c06"
+      ],
+      "observed": {
+        "value": 0,
+        "unit": "points against",
+        "urls": []
+      },
+      "verification": "n/a",
+      "audit": {
+        "id": "claim-2",
+        "text": "Employees love the office cafeteria food",
+        "status": "unknown",
+        "reason": "0 against, 0 disputed, 0 for",
+        "against": [],
+        "disputed": [],
+        "support": [],
+        "factcheck": {
+          "verdict": "Unverified",
+          "reasoning": "No usable source evidence was retrieved for a supported assertion. Missing coverage or retrieval failure does not establish falsity.",
+          "counted": false,
+          "signalHash": "0x54c119ff4cec592bc81285c748c4826db6605c703fe1f657ba732f2686178e8b"
+        },
+        "tone": {
+          "sentiment": "Mixed",
+          "score": 0.97,
+          "signalHash": "0xfce0e4935870fa95fcb38b3723b400326f0ef93e972feb613b3d62cc246f0778"
+        },
+        "judges": [
+          {
+            "miner": "txlens",
+            "signalHashes": [
+              "0x3852931370f139e5f3e38f92cca929ce0f52b6471d65eac399eb13212afb52fd",
+              "0x5401b10d67741d2977da3a3948461170f03edb82760e13952a069ee5a8b9435a"
+            ],
+            "answered": 2,
+            "parts": 2
+          },
+          {
+            "miner": "telegraph-intent-miner",
+            "signalHashes": [
+              "0x4bf9893a3005f4e38acf33a33cdefed275027e8710924b46acb3506e73b6d497",
+              "0x312c72d8480ae03e46eddc24086b1830ce2bc6503a682a85d688bbe100ff69a4"
+            ],
+            "answered": 2,
+            "parts": 2
+          }
+        ],
+        "looked": 13
+      }
+    }
+  },
+  "lastNotification": {
+    "at": "2026-12-08T07:58:14.875Z",
+    "text": "THESIS Apple Inc. — 1 change [Telegraph testnet, test USDC]\n• Employees love the office cafeteria food: WEAKENING → UNKNOWN\n  fact check: Unverified · news tone: Mixed\n  0 against, 0 disputed, 0 for. Sources: TxLens #6121 sig 0xb207…, ChainSight — Universal Intelligence & Data Oracle #6204 sig 0x9241…, FactWire Fact Check #4406 sig 0x54c1…, LangWire Sentiment Analysis #4410 sig 0xfce0…, TxLens #6121 sig 0x5401…, TelegraphIntent #6183 sig 0x4bf9…, TelegraphIntent #6183 sig 0x312c…, TxLens #6121 sig 0x3852…\nCounted against caps: this run $0.03 · thesis $0.21 of $2.00 · receipts: thesis receipts audit-aapl.json --live"
+  }
+}

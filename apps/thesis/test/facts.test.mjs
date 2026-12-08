@@ -1,7 +1,8 @@
 // The reason checks: right period, a year apart, UNKNOWN when the reports cannot answer.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { judgeAll, reasonsIn, report } from "../relay/facts.mjs";
+import { judgeAll, report } from "../relay/facts.mjs";
+import { topicsIn as reasonsIn } from "../src/audit.mjs";
 import { callTool, reasonText } from "../src/mcp.mjs";
 
 const NOW = Date.parse("2026-12-08T00:00:00Z");

@@ -198,7 +198,8 @@ async function turnOn() {
 function notify(changed) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   try {
-    new Notification("Thesis: a reason changed", { body: changed.map((c) => `${c.text}: ${c.was} to ${c.status}`).join("\n").slice(0, 240) });
+    const line = (c) => (c.was ? `${c.text}: ${c.was} to ${c.status}` : `${c.text}: ${c.fresh} new piece(s) against`);
+    new Notification("Thesis: your assumptions changed", { body: changed.map(line).join("\n").slice(0, 240) });
   } catch {
     // Notifications are optional.
   }

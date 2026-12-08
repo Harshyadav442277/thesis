@@ -1,8 +1,8 @@
 # Thesis
 
-A tripwire for an investment thesis, with receipts. You write down why you hold a US-listed stock as a few
-checkable assumptions. Thesis buys evidence for each one through Telegraph, applies fixed rules, and tells you
-only when a status changes. It uses no language model. Telegraph testnet, test USDC on Ethereum Sepolia.
+An investment auditor. Write the assumptions behind a position; Thesis keeps buying evidence through Telegraph, looks
+for what argues against each one and alerts you when one may no longer hold. Two bought language models label the
+evidence and a fixed rule decides. Telegraph testnet, test USDC on Ethereum Sepolia.
 
 - New: check why you own a stock against its latest SEC reports, free, on the live page
 - Live page (a snapshot of real testnet purchases): https://thesis-tripwire-next.vercel.app

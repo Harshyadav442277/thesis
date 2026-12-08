@@ -37,11 +37,24 @@ function parseBody(text) {
 
 /** @param {{apiKey: string, backend: string}} cfg */
 export function anjomanPayer(cfg) {
-  const { apiKey, backend } = cfg;
+  const { apiKey, backend, busyWaits = [8_000, 20_000, 40_000] } = cfg;
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   return {
     mode: "live",
-    /** One request, never retried. @param {Plan} plan @returns {Promise<PayerResult>} */
-    async ask(plan, { timeoutMs = TIMEOUT_MS } = {}) {
+    /**
+     * One request. The only retry is for HTTP 429, which refuses it before anything is bought.
+     * @param {Plan} plan @returns {Promise<PayerResult>}
+     */
+    async ask(plan, options) {
+      let result = await this.once(plan, options);
+      for (const ms of busyWaits) {
+        if (result.httpStatus !== 429) break;
+        await wait(ms);
+        result = await this.once(plan, options);
+      }
+      return result;
+    },
+    async once(plan, { timeoutMs = TIMEOUT_MS } = {}) {
       const suffix = plan.route.kind === "direct" ? `/${encodeURIComponent(plan.route.minerId)}` : "";
       const result = {
         outcome: "indeterminate",

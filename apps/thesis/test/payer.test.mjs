@@ -7,7 +7,7 @@ import { anjomanPayer, fixturePayer, redact } from "../src/payer.mjs";
 
 // Deliberately not key-shaped, so redaction of the literal value is what is tested.
 const KEY = "test-secret-value-123";
-const cfg = { apiKey: KEY, backend: "https://backend.invalid" };
+const cfg = { apiKey: KEY, backend: "https://backend.invalid" , busyWaits: [] };
 const direct = {
   intent: "STOCK_PRICE_US_EQUITY",
   params: { ticker: "AAPL" },
@@ -103,4 +103,15 @@ test("fixturePayer reads the reply for the intent and role without the network",
   assert.equal(result.outcome, "answered");
   assert.deepEqual(result.body, { _fixture: "x" });
   await assert.rejects(payer.ask(direct), { code: "ENOENT" });
+});
+
+test("only a rate-limit refusal is asked again", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => new Response("{}", { status: (calls += 1) < 3 ? 429 : 200 });
+  assert.equal((await anjomanPayer({ ...cfg, busyWaits: [0, 0, 0] }).ask(direct)).outcome, "answered");
+  assert.equal(calls, 3);
+  calls = 0;
+  globalThis.fetch = async () => new Response("{}", { status: ((calls += 1), 502) });
+  await anjomanPayer({ ...cfg, busyWaits: [0, 0, 0] }).ask(direct);
+  assert.equal(calls, 1);
 });

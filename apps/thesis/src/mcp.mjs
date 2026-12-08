@@ -2,7 +2,8 @@
 // It can spend only when the person who configured the server set THESIS_MCP_LIVE=1.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { reasonsIn, report } from "../relay/facts.mjs";
+import { report } from "../relay/facts.mjs";
+import { topicsIn } from "./audit.mjs";
 import { buildThesis } from "../ui/thesis-builder.js";
 import { runCheck } from "./check.mjs";
 import { runReceipts, runVerify } from "./commands.mjs";
@@ -19,6 +20,7 @@ const reasons = {
   type: "object",
   properties: {
     ticker: { type: "string", description: "S&P 500 ticker, for example AAPL" },
+    assumptions: { type: "array", maxItems: 5, items: { type: "string" }, description: "Why they own it, one assumption per entry, in their words. Each is audited for contrary evidence. The text is sent to miners and is publicly visible." },
     price_above: { type: "number", description: "Reason: the share price stays above this many US dollars" },
     market_value_above_billion: { type: "number", description: "Reason: market value stays above this, in billions of US dollars" },
     filings_since: { type: "string", description: "Reason: flag any 8-K filed on or after this date (YYYY-MM-DD)" },
@@ -77,7 +79,7 @@ export async function reasonText(args, send = fetch) {
   if (!company) throw new Error(`${ticker || "(no ticker)"} is not in the S&P 500 company list.`);
   const out = await report(company.c, send);
   if (out.code !== 200) throw new Error(out.json.error);
-  const mine = reasonsIn(args.why);
+  const mine = topicsIn(args.why);
   const line = (c) => `${c.status.toUpperCase()} | ${c.label}: ${c.text}${c.source ? ` | ${c.source}` : ""}`;
   const picked = out.json.checks.filter((c) => !mine.length || mine.includes(c.reason));
   const others = out.json.checks.filter((c) => mine.length && !mine.includes(c.reason) && /broken|weakening/.test(c.status));
@@ -96,7 +98,7 @@ export function thesisFile(args, now = Date.now()) {
   if (!company) throw new Error(`${ticker || "(no ticker)"} is not in the S&P 500 company list.`);
   const thesis = buildThesis({
     name: company.n, ticker, cik: company.c, price: args.price_above,
-    marketCapBillions: args.market_value_above_billion, since: args.filings_since,
+    marketCapBillions: args.market_value_above_billion, since: args.filings_since, claims: args.assumptions ?? [],
   }, now);
   const dir = path.join(stateDir(), "mcp");
   mkdirSync(dir, { recursive: true });

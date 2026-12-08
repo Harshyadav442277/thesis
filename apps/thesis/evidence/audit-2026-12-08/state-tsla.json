@@ -1,0 +1,230 @@
+{
+  "thesisId": "audit-tsla",
+  "updatedAt": "2026-12-08T07:58:10.758Z",
+  "assumptions": {
+    "claim-1": {
+      "status": "weakening",
+      "since": "2026-12-08T07:58:10.758Z",
+      "lastEvidenceKeys": [
+        "774a8f62ab773a645d5604d7225ccef664df46d590305568054f3a2c81ecb23a",
+        "028ebcc385f6d5cd03a42a9db05a93f326f28772758ff3346d838dcbf825bd38",
+        "70d6211660522430c8004b2e4fc17efce8e128f1e282b019680bb34ae022fccf",
+        "1afa3526c242dd36b524c246378c506531888c83d29883e41e8e128d2276a6b2",
+        "739ba313dc6d58876a87d28e0cfd5dbea1d083c941742b76e5315a77cdc32e5a"
+      ],
+      "observed": {
+        "value": 1,
+        "unit": "points against",
+        "urls": [
+          "Company report: Sales $28.0B (quarter to 2026-09-30), against $28.1B a year earlier (-0.2%)"
+        ]
+      },
+      "verification": "n/a",
+      "audit": {
+        "id": "claim-1",
+        "text": "Car demand keeps growing",
+        "status": "weakening",
+        "reason": "1 against, 0 disputed, 6 for",
+        "against": [
+          {
+            "kind": "report",
+            "text": "Company report: Sales $28.0B (quarter to 2026-09-30), against $28.1B a year earlier (-0.2%)",
+            "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm",
+            "signalHash": null,
+            "topic": "sales",
+            "severe": false
+          }
+        ],
+        "disputed": [],
+        "support": [
+          {
+            "kind": "research",
+            "text": "Tesla’s vehicle demand is currently growing, as evidenced by its strongest quarter since Q3 2025 and 1,324,681 deliveries in the first nine months of 2026.",
+            "url": "https://www.tuberank.app/asset/TSLA",
+            "signalHash": "0x22c854dbae0b5d73dda3859e115d4c85794dfe272983d7a63f89508017a2b4f2",
+            "sources": [
+              "https://www.tuberank.app/asset/TSLA",
+              "https://finance.yahoo.com/markets/stocks/articles/tesla-set-snap-2-delivery-145700416.html",
+              "https://www.factorstoday.com/research/TSLA"
+            ]
+          },
+          {
+            "kind": "research",
+            "text": "Analysts note extended Model 3 delivery times and a record order backlog, indicating robust demand.",
+            "url": "https://www.tuberank.app/asset/TSLA",
+            "signalHash": "0x22c854dbae0b5d73dda3859e115d4c85794dfe272983d7a63f89508017a2b4f2",
+            "sources": [
+              "https://www.tuberank.app/asset/TSLA",
+              "https://finance.yahoo.com/markets/stocks/articles/tesla-set-snap-2-delivery-145700416.html",
+              "https://www.factorstoday.com/research/TSLA"
+            ]
+          },
+          {
+            "kind": "research",
+            "text": "The company is on track to meet its fourth‑quarter target and reverse a prior annual decline.",
+            "url": "https://www.tuberank.app/asset/TSLA",
+            "signalHash": "0x22c854dbae0b5d73dda3859e115d4c85794dfe272983d7a63f89508017a2b4f2",
+            "sources": [
+              "https://www.tuberank.app/asset/TSLA",
+              "https://finance.yahoo.com/markets/stocks/articles/tesla-set-snap-2-delivery-145700416.html",
+              "https://www.factorstoday.com/research/TSLA"
+            ]
+          },
+          {
+            "kind": "news",
+            "text": "Tesla Model X: Fastest-Selling Used Car in the US! Why It's Still a Hot Commodity (2026) (makhadziomerovic.com, 26 November 2026)",
+            "url": null,
+            "signalHash": "0x2be5003a92fbb3643de0b97c4614d210979bd5a13f25e6a633111fb01bf18cfc"
+          },
+          {
+            "kind": "news",
+            "text": "Elon Musk Drops Massive Tesla Cybercab & Growth News Ahead of Dallas Launch (2026) (custommapposter.com, 17 November 2026)",
+            "url": null,
+            "signalHash": "0x2be5003a92fbb3643de0b97c4614d210979bd5a13f25e6a633111fb01bf18cfc"
+          },
+          {
+            "kind": "accounts",
+            "text": "Latest annual accounts: revenue $94,827,000,000 USD for 2025-01-01 through 2025-12-31 (10-K filed 2026-01-29); net income $3,794,000,000 USD for 2025-01-01 through 2025-12-31 (10-K filed 202",
+            "url": null,
+            "signalHash": "0x8724233ac7243a72446f81b99f60cab8ac414499cd2ddfbdfc7a84d6105ec9f6"
+          }
+        ],
+        "factcheck": {
+          "verdict": "Unverified",
+          "reasoning": "No usable source evidence was retrieved for a supported assertion. Missing coverage or retrieval failure does not establish falsity.",
+          "counted": false,
+          "signalHash": "0x635b48e7fd27d15c8a7087d05210957e4850deed72b75e38fdafb3c7f569c1a4"
+        },
+        "tone": null,
+        "judges": [
+          {
+            "miner": "txlens",
+            "signalHashes": [
+              "0xcc716cc5283938a243af89e5a5e71883a91844d2dc369978d78fbe84f76e15b1"
+            ],
+            "answered": 1,
+            "parts": 1
+          },
+          {
+            "miner": "telegraph-intent-miner",
+            "signalHashes": [
+              "0x71f0a3bc6564417e20894d403b91bcbb4e64551b0c44dcf2167b9432543f320d"
+            ],
+            "answered": 1,
+            "parts": 1
+          }
+        ],
+        "looked": 12
+      }
+    },
+    "claim-2": {
+      "status": "broken",
+      "since": "2026-12-08T07:53:32.496Z",
+      "lastEvidenceKeys": [
+        "446f994085bd139f7fbb37db9794ca0e16f0942970e92adce7f49d7a12c70b0c",
+        "628448bb06105b8ad5123e0deed15e18ddb921e6bec5a996154baa093cf4a8b6",
+        "ab4d66a568c7c2af3fccadf5b46e19069e24e8895aa9d11b817cf6f5d57da93b",
+        "b9ff4714e781d86cee3fab97ee00dbc7e2c1e6631360a8446a1917ec5a204273",
+        "355a7091c1bec830579db3bb8148a9c1c5c9240f92f7891a602f04a8af8b0c28",
+        "77e4f925dcf81aac44454cb447cc2571342e8c4549e5d5e0fcf5dda287188999"
+      ],
+      "observed": {
+        "value": 2,
+        "unit": "points against",
+        "urls": [
+          "Company report: Long-term debt $8.0B (on 2026-09-30), against $5.6B a year earlier (+41.8%)",
+          "Key facts: Tesla Merger Possible; Starship 14 Orbits; $30B+ Debt (tradingview.com, 20 November 2026)"
+        ]
+      },
+      "verification": "n/a",
+      "audit": {
+        "id": "claim-2",
+        "text": "Debt stays low",
+        "status": "broken",
+        "reason": "2 against, 1 disputed, 2 for",
+        "against": [
+          {
+            "kind": "report",
+            "text": "Company report: Long-term debt $8.0B (on 2026-09-30), against $5.6B a year earlier (+41.8%)",
+            "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm",
+            "signalHash": null,
+            "topic": "debt",
+            "severe": true
+          },
+          {
+            "kind": "news",
+            "text": "Key facts: Tesla Merger Possible; Starship 14 Orbits; $30B+ Debt (tradingview.com, 20 November 2026)",
+            "url": null,
+            "signalHash": "0x59783d3a2c42246f350eaf20dd11d6ca77f8e4e9c0b12b562ffcf4afc230e4cf"
+          }
+        ],
+        "disputed": [
+          {
+            "kind": "news",
+            "text": "Tesla's $5.8B Chinese Debt: Why Borrow When You Have $44B in Cash? 🚘💰 (2026) (custommapposter.com, 20 November 2026)",
+            "url": null,
+            "signalHash": "0x59783d3a2c42246f350eaf20dd11d6ca77f8e4e9c0b12b562ffcf4afc230e4cf"
+          }
+        ],
+        "support": [
+          {
+            "kind": "research",
+            "text": "Tesla continues to maintain relatively low debt levels, with its debt-to-assets ratio remaining stable at 0.06 in 2025.",
+            "url": "https://www.stock-analysis-on.net/NASDAQ/Company/Tesla-Inc/Ratios/Long-term-Debt-and-Solvency",
+            "signalHash": "0x1716af4a6c9a49d6ee3bc80e1396e88d1e587a0c1d8c04b19a6793b9f98cdba1",
+            "sources": [
+              "https://www.stock-analysis-on.net/NASDAQ/Company/Tesla-Inc/Ratios/Long-term-Debt-and-Solvency",
+              "https://finance.yahoo.com/news/tesla-nasdaq-tsla-seems-debt-130018500.html",
+              "https://eulerpool.com/en/stock/Tesla-Stock-US88160R1014/Debt"
+            ]
+          },
+          {
+            "kind": "research",
+            "text": "While total debt has fluctuated, reaching approximately $8.38 billion by the end of 2025, the company's overall financial position remains characterized by low leverage.",
+            "url": "https://www.stock-analysis-on.net/NASDAQ/Company/Tesla-Inc/Ratios/Long-term-Debt-and-Solvency",
+            "signalHash": "0x1716af4a6c9a49d6ee3bc80e1396e88d1e587a0c1d8c04b19a6793b9f98cdba1",
+            "sources": [
+              "https://www.stock-analysis-on.net/NASDAQ/Company/Tesla-Inc/Ratios/Long-term-Debt-and-Solvency",
+              "https://finance.yahoo.com/news/tesla-nasdaq-tsla-seems-debt-130018500.html",
+              "https://eulerpool.com/en/stock/Tesla-Stock-US88160R1014/Debt"
+            ]
+          }
+        ],
+        "factcheck": {
+          "verdict": "Unverified",
+          "reasoning": "No usable source evidence was retrieved for a supported assertion. Missing coverage or retrieval failure does not establish falsity.",
+          "counted": false,
+          "signalHash": "0x1002ca65303fd9d684bbc83899df3f757a7df6e3929e6daf101bbe6758af184a"
+        },
+        "tone": {
+          "sentiment": "Mixed",
+          "score": 0.97,
+          "signalHash": "0x24111edc01dd73045e3ae2a36a42dc827e3bf508feb86f030db3a1ed688cc3da"
+        },
+        "judges": [
+          {
+            "miner": "txlens",
+            "signalHashes": [
+              "0xe4d6d5e0d81bb89ded77e87943f8dbb5571c13b8f7778b5ef93aa34bed9cc318"
+            ],
+            "answered": 1,
+            "parts": 1
+          },
+          {
+            "miner": "telegraph-intent-miner",
+            "signalHashes": [
+              "0x7445c8d10311b2dec0a80c1ee921e25f630c18ae0b9ba10917a817d0af87ab5b"
+            ],
+            "answered": 1,
+            "parts": 1
+          }
+        ],
+        "looked": 11
+      }
+    }
+  },
+  "lastNotification": {
+    "at": "2026-12-08T07:58:10.758Z",
+    "text": "THESIS Tesla, Inc. — 1 change [Telegraph testnet, test USDC]\n• Car demand keeps growing: BROKEN → WEAKENING\n  - Company report: Sales $28.0B (quarter to 2026-09-30), against $28.1B a year earlier (-0.2%) https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm\n  fact check: Unverified\n  1 against, 0 disputed, 6 for. Sources: TxLens #6121 sig 0x22c8…, ChainSight — Universal Intelligence & Data Oracle #6204 sig 0x2be5…, FactWire Fact Check #4406 sig 0x635b…, TxLens #6121 sig 0xcc71…, TelegraphIntent #6183 sig 0x71f0…\nCounted against caps: this run $0.00 · thesis $0.15 of $2.00 · receipts: thesis receipts audit-tsla.json --live"
+  }
+}

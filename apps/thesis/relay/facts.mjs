@@ -3,16 +3,13 @@
 // GET /api/facts?cik=320193. The command line and the MCP server use the same functions.
 
 export const REASONS = {
-  sales: { label: "Sales keep growing", words: /\b(sales|revenue|demand|selling)\b|^(?!.*\b(profit|earnings|income|cash|margin)).*\bgrow/i },
-  profit: { label: "Profit keeps growing", words: /\b(profit\w*|earnings|income)\b/i },
-  margin: { label: "It keeps as much of each sale as profit", words: /\b(margins?|pricing power|efficien\w*)\b/i },
-  cash: { label: "The business brings in cash", words: /\bcash\b/i },
-  debt: { label: "Debt is not piling up", words: /\b(debt|borrow\w*|leverage|balance sheet)\b/i },
-  buyback: { label: "It buys back its own shares", words: /\b(buy\s?backs?|repurchas\w*|dilut\w*|share count)\b/i },
+  sales: { label: "Sales keep growing" },
+  profit: { label: "Profit keeps growing" },
+  margin: { label: "It keeps as much of each sale as profit" },
+  cash: { label: "The business brings in cash" },
+  debt: { label: "Debt is not piling up" },
+  buyback: { label: "It buys back its own shares" },
 };
-
-/** The checks a sentence is about. An empty list means it names nothing the reports can answer. */
-export const reasonsIn = (text) => Object.keys(REASONS).filter((key) => REASONS[key].words.test(String(text ?? "")));
 
 const TAGS = {
   sales: ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues",

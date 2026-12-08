@@ -1,0 +1,11 @@
+{
+  "id": "audit-aapl",
+  "name": "Apple Inc.",
+  "company": { "name": "Apple Inc.", "ticker": "AAPL", "cik": "0000320193" },
+  "cadence_minutes": 1440,
+  "budget": { "per_run_usd": 0.6, "total_usd": 2 },
+  "assumptions": [
+    { "id": "claim-1", "type": "claim", "text": "Total sales keep growing" },
+    { "id": "claim-2", "type": "claim", "text": "Employees love the office cafeteria food" }
+  ]
+}

@@ -23,13 +23,17 @@ function source(evidence) {
 }
 
 function change(finding) {
-  const grown = finding.newFilings ? ` (+${finding.newFilings} new filing)` : "";
+  const noun = finding.type === "claim" ? "point against" : "filing";
+  const grown = finding.newFilings ? ` (+${finding.newFilings} new ${noun})` : "";
   const states = finding.from ? `${upper(finding.from)} → ${upper(finding.to)}` : upper(finding.to);
   const was = finding.wasVerification ? ` [verification was ${finding.wasVerification}]` : "";
   const head = `• ${finding.text}: ${states}${grown}${VERIFICATION[finding.verification] ?? ""}${was}`;
   const sources = finding.evidence.length > 0 ? ` Sources: ${finding.evidence.map(source).join(", ")}` : "";
+  const points = (finding.audit?.against ?? []).slice(0, 4).map((p) => `\n  - ${p.text}${p.url ? ` ${p.url}` : ""}`);
   const detail = `${finding.reason}.${sources}`.trim();
-  return `${head}\n  ${detail}`;
+  const { tone, factcheck } = finding.audit ?? {};
+  const also = [factcheck && `fact check: ${factcheck.verdict}`, tone && `news tone: ${tone.sentiment}`].filter(Boolean);
+  return `${head}${points.join("")}${also.length ? `\n  ${also.join(" · ")}` : ""}\n  ${detail}`;
 }
 
 /**

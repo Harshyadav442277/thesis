@@ -6,7 +6,7 @@ import { config, ConfigError } from "../src/config.mjs";
 import { runEvidence } from "../src/evidence.mjs";
 import { redact } from "../src/payer.mjs";
 import { runProbe } from "../src/probe.mjs";
-import { runThesis } from "../src/run.mjs";
+import { runThesis, runWatch } from "../src/run.mjs";
 import { ThesisError } from "../src/thesis.mjs";
 import { startUi } from "../src/ui.mjs";
 
@@ -14,6 +14,7 @@ const HELP = `usage: thesis <command>
   check <thesis>     validate and show the planned purchases (free)
   run <thesis> [--live] [--openclaw] [--scenario <name>]
                      one cycle; fixtures unless --live
+  watch <thesis> --live   keep auditing at the thesis cadence and print only what changed (Ctrl+C stops)
   status <thesis> [--live]
   receipts <thesis> [--live]
   verify <0xhash>    read a signal record (free)
@@ -76,6 +77,11 @@ async function main([command = "help", ...args]) {
     const { exitCode, text } = await runThesis(target, { ...flags, cfg: config({ live: flags.live }) });
     console.log(text);
     return exitCode;
+  }
+  if (command === "watch") {
+    const { target, flags } = parse(args, ["--live"]);
+    if (!flags.live) throw new UsageError("watch buys answers, so it needs --live");
+    return runWatch(target, { cfg: config({ live: true }) });
   }
   if (command === "status" || command === "receipts") {
     const { target, flags } = parse(args, ["--live"]);

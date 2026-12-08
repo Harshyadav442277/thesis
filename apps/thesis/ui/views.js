@@ -1,3 +1,4 @@
+import { auditCard } from "/audit-card.js";
 // Shared building blocks of the screen. Server and miner text is only ever set as text, never as markup.
 
 export const $ = (id) => document.getElementById(id);
@@ -73,6 +74,7 @@ function bigValue(observed) {
 
 /** A result card. `was` is the status of the last run when it differs. */
 export function statusCard(a) {
+  if (a.audit) return auditCard(a);
   const status = a.status ?? "unknown";
   // Filing addresses are listed as links, so they are cut from the sentence.
   const detail = a.reason?.replace(/\s*https?:\/\/[^\s;]+/g, "") || "No reason is stored for this result.";

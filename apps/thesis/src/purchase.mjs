@@ -1,4 +1,5 @@
 // One purchase: reuse, reserve, write `pending`, ask once, record the outcome. Never retries.
+import { AUDIT_SOURCES } from "./audit.mjs";
 import { key, stableJson } from "./ledger.mjs";
 import { MIN_RESERVE_USD, RESERVE_ROUTED_USD } from "./money.mjs";
 import { errorText, normalise } from "./receipt.mjs";
@@ -11,10 +12,14 @@ const STATUS = {
   indeterminate: "indeterminate",
 };
 
-/** The first purchase of this thesis whose payment is unknown. It blocks all further buying. */
+/**
+ * The first purchase of this thesis whose payment is unknown. It blocks all further buying. An audit step is the
+ * exception: it is one of many small pieces, it keeps its place in the ledger, and its window is never re-bought.
+ */
 export const blocking = (ledger, thesisId) =>
   ledger.records().find(
-    (r) => r.thesisId === thesisId && (r.status === "pending" || r.status === "indeterminate"),
+    (r) => r.thesisId === thesisId && (r.status === "pending" || r.status === "indeterminate")
+      && !Object.hasOwn(AUDIT_SOURCES, r.role),
   ) ?? null;
 
 /** Unpaid attempts that count towards the one retry. A rejected key does not. */

@@ -383,3 +383,21 @@ were bought. This closes "no purchase signed by a real browser wallet".
 
 - **OPEN:** paying from a browser wallet was not re-run after the 07:00 UTC form change. Answers to the test asks:
   evidence/fundamentals-probe-2026-12-08/answers.json.
+
+## 2026-12-08: audit of written assumptions (src/audit.mjs)
+
+- **Proven:** two live command-line audits on testnet (Tesla, Apple) reached verdicts; Tesla "debt stays low" BROKEN
+  from the company's report and three more pieces. The web flow ran end to end with a stand-in wallet and node.
+- **Fixed after them:** an unrelated assumption was marked BROKEN from 2014 and 2023 articles; the research question
+  asked only for contrary evidence; one HTTP 502 ended a whole audit.
+- **OPEN:** those three fixes have unit tests but no live run: backend.telegraphprotocol.com answered 502 afterwards.
+- **OPEN:** no audit has been paid from a real browser wallet or run on a schedule with real money.
+- **OPEN:** the judge is a small test (3 assumptions, 10 lines, twice). One model counted unrelated bad news.
+- **OPEN:** fact check answered "Unverified" in every audit, and once judged on 2023 figures, so it rarely counts.
+- **OPEN:** news answers give a site name and date, not a link. Research links are to the answer's sources, not the
+  sentence.
+- **Safety change:** a lost reply for an audit step no longer blocks later runs. It is counted, never re-bought in its
+  window, and three in a row stop the run.
+- **Cost:** about $0.08 to $0.28 per audit; the $2.00 cap per thesis allows roughly 7 to 25 audits.
+- **Security:** an API key the owner pasted into a chat on 1 Dec was printed again into an assistant session on 8 Dec
+  while reading that chat. Rotate it. No key is in this repository.

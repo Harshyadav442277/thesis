@@ -1,5 +1,7 @@
 // One cycle: buy each assumption's evidence, evaluate it, and report what changed.
 import { randomBytes } from "node:crypto";
+import { report as secReport } from "../relay/facts.mjs";
+import { auditClaims } from "./audit.mjs";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { catalogue } from "./catalogue.mjs";
@@ -104,23 +106,72 @@ async function secondSource(ctx, result) {
   return bought;
 }
 
+/** Ends an audit: the key was rejected or a payment is unknown. */
+class Halt extends Error {
+  constructor(bought) {
+    super(bought.reason);
+    this.bought = bought;
+  }
+}
+
+/** Audits the written assumptions together, so company evidence is bought once and the judges see all of it. */
+async function audit(ctx, claims) {
+  const evidence = new Map();
+  let lost = 0;
+  const buy = async (plan, owner) => {
+    const bought = await purchase(ctx, { id: owner }, plan);
+    if (bought.state === "auth") throw new Halt(bought);
+    if (bought.state === "indeterminate" || bought.state === "blocked") {
+      // Three lost replies in a row means the service is down: stop spending.
+      if (++lost >= 3) throw new Halt(bought);
+      ctx.lostReplies += 1;
+      return null;
+    }
+    lost = 0;
+    if (bought.state === "budget") ctx.overBudget = true;
+    if (bought.state !== "settled") return null;
+    const receipt = receiptFrom(bought.record, ctx.relatedParty);
+    if (!evidence.has(owner)) evidence.set(owner, []);
+    evidence.get(owner).push(evidenceOf(bought.record, receipt, "primary"));
+    return receipt;
+  };
+  let audited;
+  try {
+    audited = await auditClaims({ company: ctx.thesis.company, claims, buy, reports: ctx.reports, now: ctx.now, parallel: true });
+  } catch (err) {
+    if (!(err instanceof Halt)) throw err;
+    const { state, reason, key } = err.bought;
+    return claims.map((assumption) => ({
+      assumption, state, why: reason, key, status: "unknown", observed: null,
+      reason: `the audit stopped (${reason})`, verification: "n/a", evidence: [], receipt: null,
+    }));
+  }
+  return audited.map((found, i) => ({
+    assumption: claims[i], state: ctx.overBudget ? "budget" : "settled", why: "", key: null,
+    status: found.status, reason: found.reason, verification: "n/a", receipt: null,
+    observed: { value: found.against.length, unit: "points against", urls: found.against.map((p) => p.text) },
+    evidence: evidence.get(claims[i].id) ?? [], audit: found,
+  }));
+}
+
 /** The new state entry, and a finding when there is something to report. */
 function compareWithState(previous, result, at) {
   const { assumption, status, observed, reason, verification, evidence } = result;
   const changed = previous?.status !== status;
   const reverified = !changed && previous.verification !== verification;
   const seen = previous?.observed?.urls ?? [];
-  const newFilings =
-    !changed && status === "weakening" ? (observed?.urls ?? []).filter((url) => !seen.includes(url)).length : 0;
+  const watched = status === "weakening" || (assumption.type === "claim" && status === "broken");
+  const newFilings = !changed && watched ? (observed?.urls ?? []).filter((url) => !seen.includes(url)).length : 0;
   const entry = {
     status, since: changed ? at : previous.since, lastEvidenceKeys: evidence.map((e) => e.key),
-    observed, verification,
+    observed, verification, ...(result.audit ? { audit: result.audit } : {}),
   };
   if (!changed && !reverified && newFilings === 0) return { entry, finding: null };
   const finding = {
     assumptionId: assumption.id, text: assumption.text, from: previous?.status ?? null, to: status,
     verification, reason, observed, evidence, newFilings,
     wasVerification: reverified ? previous.verification : null,
+    type: assumption.type, audit: result.audit ?? null,
   };
   return { entry, finding };
 }
@@ -144,7 +195,8 @@ async function cycle(ctx, { dir, file, openclaw }) {
   });
   const unknownPayment = (state) => state === "indeterminate" || state === "blocked";
   // Every primary purchase first, then the second opinions.
-  for (const assumption of thesis.assumptions) {
+  const claims = thesis.assumptions.filter((a) => a.type === "claim");
+  for (const assumption of thesis.assumptions.filter((a) => a.type !== "claim")) {
     const result = await primary(ctx, assumption);
     if (result.state === "auth") return rejected(result.why);
     results.push(result);
@@ -153,9 +205,16 @@ async function cycle(ctx, { dir, file, openclaw }) {
       break;
     }
   }
+  if (claims.length && !halted) {
+    const audited = await audit(ctx, claims);
+    if (audited[0].state === "auth") return rejected(audited[0].why);
+    if (unknownPayment(audited[0].state)) halted = audited[0];
+    results.push(...audited);
+  }
   for (const result of results) {
     // After an unknown payment nothing more is bought.
     if (halted) break;
+    if (result.assumption.type === "claim") continue;
     const second = await secondSource(ctx, result);
     if (second?.state === "auth") return rejected(second.reason);
     if (second && unknownPayment(second.state)) halted = second;
@@ -163,7 +222,7 @@ async function cycle(ctx, { dir, file, openclaw }) {
 
   for (const result of results) {
     const adverse = result.status === "weakening" || result.status === "broken";
-    if (halted && adverse && result.verification === "n/a" && planFor(thesis, result.assumption, "verify", ctx.now)) {
+    if (halted && adverse && result.assumption.type !== "claim" && result.verification === "n/a" && planFor(thesis, result.assumption, "verify", ctx.now)) {
       result.verification = "unconfirmed";
     }
   }
@@ -181,6 +240,9 @@ async function cycle(ctx, { dir, file, openclaw }) {
 
   const notes = [];
   let exitCode = 0;
+  if (ctx.lostReplies && !halted) {
+    notes.push(`${ctx.lostReplies} audit answer(s) never arrived; each may have cost $0.01 and was left out.`);
+  }
   if (results.some((result) => result.state === "budget")) {
     notes.push("budget exhausted: some assumptions were not bought and are unknown.");
     exitCode = 2;
@@ -241,9 +303,29 @@ export async function runThesis(file, options) {
       globalCapUsd: cfg.globalCapUsd,
       relatedParty: cfg.relatedParty,
       expectedPayer: cfg.expectedPayer,
+      lostReplies: 0,
+      // The company's own figures are free public data, so fixture runs leave them out.
+      reports: options.reports ?? (live ? async () => (await secReport(thesis.company.cik)).json.checks ?? null : null),
     };
     return await cycle(ctx, { dir, file, openclaw });
   } finally {
     releaseLock(dir);
   }
+}
+
+/**
+ * Continuous watching: a cycle now and one every `cadence_minutes`. Only changes are printed. Stops on its own
+ * when a cycle cannot be trusted (rejected key, unknown payment) or the budget is used up.
+ */
+export async function runWatch(file, options) {
+  const { log = console.log, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), cycles = Infinity } = options;
+  const { cadence_minutes: minutes } = loadThesis(file, { globalCapUsd: options.cfg.globalCapUsd });
+  log(`Watching: a check now, then every ${minutes} minutes. Only changes are printed.`);
+  for (let i = 0; i < cycles; i += 1) {
+    if (i) await sleep(minutes * 60_000);
+    const { exitCode, text } = await runThesis(file, { ...options, live: options.live ?? true, openclaw: true });
+    if (text !== "NO_REPLY") log(text);
+    if (exitCode !== 0) return exitCode;
+  }
+  return 0;
 }

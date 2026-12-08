@@ -30,12 +30,13 @@ function startingPoint(card, assumption) {
 const ADVERSE = new Set(["broken", "weakening"]);
 
 /** Purchases always made, and the most that can be made if every number is bad news. */
-export function purchaseCount(thesis) {
-  const first = thesis.assumptions.length;
+export function purchaseCount(thesis, auditCount = () => 0) {
+  const written = thesis.assumptions.filter((a) => a.type === "claim").length;
+  const first = thesis.assumptions.length - written + auditCount(written);
   return { first, most: first + thesis.assumptions.filter((a) => SECOND.has(a.type)).length };
 }
 
-export const worstCostUnits = (thesis) => purchaseCount(thesis).most * MAX_UUSDC;
+export const worstCostUnits = (thesis, auditCount) => purchaseCount(thesis, auditCount).most * MAX_UUSDC;
 
 /** Ends the whole run: no further signature should be asked for. */
 export class Stop extends Error {}
@@ -57,7 +58,13 @@ export async function buy({ plan, signer, post, lib, onSigned, minerFor, now = D
       throw new Error(`Not bought: the node no longer lists #${minerId} as an active ${plan.route.slug}. Nothing was signed.`);
     }
   }
-  const offer = await post(ask);
+  let offer = await post(ask);
+  // A rate-limit refusal comes before any signature, so waiting and asking again costs nothing.
+  for (const ms of [3000, 8000]) {
+    if (offer.status !== 429) break;
+    await new Promise((done) => setTimeout(done, ms));
+    offer = await post(ask);
+  }
   if (offer.status !== 402) throw new Error(`No price from the node: ${why(offer)}`);
   const { message, authorization } = authorize(readQuote(offer.body, minerId), signer.address, now(), randomNonce());
   let signature;
@@ -133,7 +140,7 @@ async function secondOpinion(ctx, thesis, assumption, first, card) {
 export async function runCheck(ctx) {
   const { thesis, lib, purchase, onCard, now = Date.now } = ctx;
   const cards = [];
-  for (const assumption of thesis.assumptions) {
+  for (const assumption of thesis.assumptions.filter((a) => a.type !== "claim")) {
     const card = {
       id: assumption.id, text: assumption.text, status: "unknown", observed: null, reason: "",
       verification: null, signalHash: null, at: new Date(now()).toISOString(),
@@ -171,5 +178,45 @@ export async function runCheck(ctx) {
     cards.push(card);
     onCard(card);
   }
-  return { cards, stopped: null };
+  const claims = thesis.assumptions.filter((a) => a.type === "claim");
+  const stopped = claims.length ? await audit(ctx, claims, cards) : null;
+  return { cards, stopped };
+}
+
+/** The written assumptions, audited together. Adds their cards and returns why it stopped, or null. */
+async function audit(ctx, claims, cards) {
+  const { thesis, lib, purchase, onCard, reports, now = Date.now } = ctx;
+  let lost = 0;
+  const buy = async (plan, owner) => {
+    const claim = claims.find((c) => c.id === owner) ?? { id: owner, text: "company evidence" };
+    let receipt = null;
+    try {
+      ({ receipt } = await purchase(plan, claim));
+    } catch (err) {
+      if (err instanceof Stop) throw err;
+    }
+    lost = receipt ? 0 : lost + 1;
+    if (lost >= 4) throw new Stop("Four purchases in a row got no answer, so the audit stopped.");
+    return receipt;
+  };
+  const at = new Date(now()).toISOString();
+  const card = (claim, extra) => ({
+    id: claim.id, text: claim.text, observed: null, verification: null, signalHash: null, at, ...extra,
+  });
+  try {
+    const found = await lib.auditClaims({ company: thesis.company, claims, buy, reports, now: now(), parallel: ctx.parallel });
+    for (const [i, result] of found.entries()) {
+      const next = card(claims[i], { status: result.status, reason: result.reason, audit: result });
+      cards.push(next);
+      onCard(next);
+    }
+    return null;
+  } catch (err) {
+    for (const claim of claims) {
+      const next = card(claim, { status: "unknown", reason: err.message });
+      cards.push(next);
+      onCard(next);
+    }
+    return err.message;
+  }
 }

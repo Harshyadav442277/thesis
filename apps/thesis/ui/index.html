@@ -82,20 +82,11 @@
               </label>
               <ul id="matches" class="matches" role="listbox" hidden></ul>
               <p class="chosen" id="chosen" hidden></p>
-              <label class="wide">Why do you own it?
-                <input name="why" maxlength="200" placeholder="e.g. sales keep growing and debt stays low">
+              <label class="wide">Why do you own it? One assumption per line, up to 5
+                <textarea name="why" rows="4" maxlength="1000" placeholder="Sales keep growing&#10;Debt stays low&#10;Regulators will not hurt the business"></textarea>
               </label>
-              <div class="picks" role="group" aria-label="Reasons that can be checked">
-                <label><input type="checkbox" name="reason" value="sales"> Sales keep growing</label>
-                <label><input type="checkbox" name="reason" value="profit"> Profit keeps growing</label>
-                <label><input type="checkbox" name="reason" value="margin"> Profit per sale holds up</label>
-                <label><input type="checkbox" name="reason" value="cash"> It brings in cash</label>
-                <label><input type="checkbox" name="reason" value="debt"> Debt is not piling up</label>
-                <label><input type="checkbox" name="reason" value="buyback"> It buys back shares</label>
-              </div>
-              <button type="button" class="lime big" id="check-reasons" disabled>Check my reasons</button>
-              <p class="hint" id="reason-note">Pick a company first.</p>
-              <h3 class="alerts-h">Price and filing alerts (bought on Telegraph, needs a wallet)</h3>
+              <p class="hint">Each line is sent to Telegraph miners and appears on its public feed. Write nothing private.</p>
+              <h3 class="alerts-h">Also warn me (optional)</h3>
               <div class="rule">
                 <span>Warn me if the share price</span>
                 <div class="rule-row">
@@ -103,15 +94,16 @@
                     <option value="pct">drops by (%)</option>
                     <option value="usd">goes below ($)</option>
                   </select>
-                  <input name="price" inputmode="decimal" value="10" placeholder="optional" aria-label="Share price amount">
+                  <input name="price" inputmode="decimal" placeholder="optional" aria-label="Share price amount">
                 </div>
               </div>
               <p class="hint">A % drop is measured from your first check of this company.</p>
-              <label class="since"><span><input type="checkbox" name="watchFilings" checked> Warn me about new company filings (SEC 8-K) from</span> <input name="since" type="date"></label>
-              <p class="muted" id="reasons-note">Add at least one alert.</p>
+              <label class="since"><span><input type="checkbox" name="watchFilings"> Warn me about new company filings (SEC 8-K) from</span> <input name="since" type="date"></label>
+              <p class="muted" id="reasons-note">Write at least one assumption.</p>
             </form>
             <div class="run spending">
-              <button type="button" class="lime big" id="run" disabled>Check now</button>
+              <button type="button" class="lime big" id="run" disabled>Audit now</button>
+              <button type="button" class="big" id="watch">Keep watching it</button>
               <p class="cost-line" id="cost-line"></p>
               <p class="net">Test USDC on Ethereum Sepolia.</p>
               <p class="progress-text" id="run-status" role="status"></p>
@@ -124,16 +116,15 @@
               <span class="muted" id="updated"></span>
             </div>
             <p class="why-line" id="why-line" hidden></p>
-            <div class="statuses reason-results" id="reason-results" aria-live="polite" hidden></div>
             <div class="statuses" id="assumptions"></div>
             <div class="auto-offer" id="auto-offer" hidden>
               <button type="button" class="lime" id="results-auto">Check this automatically</button>
               <span class="muted">Every 6 or 24 hours, while this page stays open.</span>
             </div>
             <div class="empty-state" id="results-empty">
-              <p class="empty-title">Say why you own a stock. Thesis looks for evidence against it.</p>
-              <p>Pick a company, write your reason and press "Check my reasons". Free, no wallet.</p>
-              <button type="button" class="lime big" data-view="examples">See a real result, no wallet needed</button>
+              <p class="empty-title">Write why you own a stock. Thesis hunts for evidence against it.</p>
+              <p>It buys news, research, company figures, filings, price, news tone and a fact check on Telegraph. Two language models say what argues for or against each line of yours.</p>
+              <button type="button" class="lime big" data-view="examples">See a real audit, no wallet needed</button>
               <p class="muted">To run your own check on the Sepolia test network (free test money):</p>
               <ol class="setup">
                 <li id="step-wallet">Connect a wallet such as MetaMask (top right)</li>
@@ -184,6 +175,7 @@
             </div>
             <label class="picker" id="picker-wrap"><span class="sr">Example company</span><select id="thesis"></select></label>
           </div>
+          <div class="statuses" id="example-audit"></div>
           <div class="statuses" id="example-cards"></div>
           <div class="summary" id="summary"></div>
           <div class="panel table" id="ex-table" tabindex="0" role="region" aria-label="Recorded purchases">
@@ -250,8 +242,9 @@
 
   <dialog id="faq" aria-labelledby="h-faq">
     <div class="dialog-head"><h2 id="h-faq">FAQ</h2><button type="button" class="close">Close</button></div>
-    <details><summary>What does Thesis do?</summary><p>You say why you own a stock, for example "sales keep growing and debt stays low". Thesis compares the company's latest SEC reports with a year earlier and shows the evidence against your reasons, with a link to the filing. That part is free. Separately it can watch the share price and new filings with answers bought on Telegraph.</p></details>
-    <details><summary>Which reasons can it check?</summary><p>Sales, profit, profit per sale, cash from the business, long-term debt and share count, from US companies' 10-K and 10-Q reports. It cannot judge products, management, competition or news, and says so. It reads your sentence for those words only.</p></details>
+    <details><summary>What does Thesis do?</summary><p>You write your assumptions about a company in your own words. For each one Thesis buys, through Telegraph: news, adverse news, research, the company's accounts, its 8-K filings, the share price, the tone of the news and a fact check. It adds the company's own SEC figures against a year earlier. Two language models from two miners then say which pieces argue for or against your line. Run it again on a schedule and it tells you what changed.</p></details>
+    <details><summary>How is a verdict reached?</summary><p>By a fixed rule over what the two models said. Broken: both count a company figure that moved 5% or more against your line, or two or more dated pieces that outweigh the support. Weakening: something argues against it. Holding: both found support. Unknown: nothing settles it. A model can still misread a piece, so every one is listed with its source for you to read.</p></details>
+    <details><summary>Is what I write private?</summary><p>No. Each line is sent to miners and appears on Telegraph's public feed. Results are saved only in this browser.</p></details>
     <details><summary>What do the statuses mean?</summary><p>Holding: still true. Weakening: close to your limit, or a new filing to read. Broken: your limit has been crossed. Unknown: no answer good enough to judge; it is never shown as fine.</p></details>
     <details><summary>What is Telegraph?</summary><p>A network where apps buy answers. A request names an intent (the kind of question, such as a US stock price). A miner answers it, the answer is paid for, and a signed record is left that anyone can look up.</p></details>
     <details><summary>What is a miner?</summary><p>An independent service registered on Telegraph that answers certain intents and is paid per answer. Several miners can serve the same intent.</p></details>
@@ -260,7 +253,7 @@
     <details><summary>How do I know an answer is real?</summary><p>Each purchase has a signal record on Telegraph and a payment receipt. Open them under Transactions.</p></details>
     <details><summary>Is this real money?</summary><p>No. It runs on Telegraph's testnet with test USDC, which has no money value.</p></details>
     <details><summary>Can it overspend?</summary><p>Not with your wallet: nothing is bought without your signature, each one covers a single purchase of at most $0.01 test USDC, and this page refuses to start a run that would take the session past $0.60 test USDC. With automatic checks, the spending wallet can spend only what you put in it, one run never spends more than $0.60 test USDC, and a failed purchase is never retried on its own.</p></details>
-    <details><summary>Does an AI decide?</summary><p>No. The rules are fixed comparisons.</p></details>
+    <details><summary>Does an AI decide?</summary><p>For your written assumptions, two language models bought on Telegraph label each piece of evidence for or against; a fixed rule turns those labels into the verdict. Price and filing alerts use fixed comparisons only.</p></details>
     <details><summary>Is this investment advice?</summary><p>No. It flags changes to reasons you chose. A new filing is something to read, not a verdict.</p></details>
     <details><summary>Is the team's own miner involved?</summary><p>The team also runs a Telegraph miner, LiveCert. If it answers, the answer is labelled "related party" and never counts as a second opinion. <span id="related-count"></span></p></details>
     <details id="faq-auto" data-app><summary>Can it check automatically?</summary>
@@ -279,7 +272,7 @@
     <div class="funds">
       <button type="button" class="lime" id="auto-toggle">Turn on</button>
       <label class="auto">every
-        <select id="auto-every" aria-label="Automatic check interval"><option value="6">6 hours</option><option value="24">24 hours</option></select>
+        <select id="auto-every" aria-label="Automatic check interval"><option value="6">6 hours</option><option value="24" selected>24 hours</option></select>
       </label>
     </div>
     <p class="note" id="spender-note" role="status"></p>

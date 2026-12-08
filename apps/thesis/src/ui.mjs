@@ -24,7 +24,7 @@ const STATIC = new Map(
     ["/views.js", "views.js", "text/javascript; charset=utf-8"],
     ["/wallet.js", "wallet.js", "text/javascript; charset=utf-8"],
     ["/flow.js", "flow.js", "text/javascript; charset=utf-8"],
-    ["/reasons.js", "reasons.js", "text/javascript; charset=utf-8"],
+    ["/audit-card.js", "audit-card.js", "text/javascript; charset=utf-8"],
     ["/check.js", "check.js", "text/javascript; charset=utf-8"],
     ["/pay.js", "pay.js", "text/javascript; charset=utf-8"],
     ["/signers.js", "signers.js", "text/javascript; charset=utf-8"],
@@ -39,7 +39,7 @@ const STATIC = new Map(
 );
 
 /** The shared rules the screen runs in the browser, served from src/ so there is one copy of the logic. */
-export const LIB = ["rules", "receipt", "money", "verify", "sources", "days"].map((name) => `${name}.mjs`);
+export const LIB = ["rules", "receipt", "money", "verify", "sources", "days", "audit"].map((name) => `${name}.mjs`);
 for (const name of LIB) {
   STATIC.set(`/lib/${name}`, { file: path.join(APP_DIR, "src", name), type: "text/javascript; charset=utf-8" });
 }

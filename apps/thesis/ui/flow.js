@@ -2,6 +2,7 @@
 import { buy, purchaseCount, runCheck, Stop, worstCostUnits } from "/check.js";
 import { RUN_CAP_UUSDC } from "/auto.js";
 import { SESSION_CAP_UUSDC, MAX_UUSDC, dollars } from "/pay.js";
+import { auditClaims, auditCount } from "/lib/audit.mjs";
 import { errorText, normalise, readSignal } from "/lib/receipt.mjs";
 import { evaluate } from "/lib/rules.mjs";
 import { planFor, RELATED_PARTY } from "/lib/sources.mjs";
@@ -11,7 +12,7 @@ import { addCheck, lastFor, totalCost, withBases } from "/checks.js";
 import { $, play, statusCard, when } from "/views.js";
 import { account, onAccount, refreshBalances, walletSigner } from "/wallet.js";
 
-const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbound, relatedSignal, RELATED_PARTY };
+const lib = { auditClaims, errorText, normalise, readSignal, evaluate, planFor, compare, unbound, relatedSignal, RELATED_PARTY };
 const MAX_KEPT = 200;
 const state = { company: null, running: false, spent: 0, hooks: null, done: "", restored: false };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -29,7 +30,7 @@ const quietSigner = () => {
 };
 export const refreshForm = () => updateButton();
 const FIELDS = ["why", "priceMode", "price", "since"];
-const defaults = () => ({ why: "", priceMode: "pct", price: "10", since: today(), watchFilings: true });
+const defaults = () => ({ why: "", priceMode: "pct", price: "", since: today(), watchFilings: false });
 
 function readForm() {
   const { elements } = $("reasons");
@@ -102,6 +103,7 @@ function thesisFromForm() {
     name: state.company.n, ticker: state.company.t, cik: state.company.c,
     [form.priceMode === "usd" ? "price" : "priceDrop"]: form.price,
     since: watch ? form.since : "",
+    claims: form.why,
   });
   return withBases(thesis, ownChecks());
 }
@@ -111,9 +113,7 @@ function showCards(cards, at, partial = false) {
   $("updated").textContent = "";
   $("results-empty").hidden = true;
   $("assumptions").replaceChildren(...cards.map(statusCard));
-  const why = $("reasons").elements.why.value.trim();
-  $("why-line").textContent = why ? `You own it because: ${why}` : "";
-  $("why-line").hidden = !why;
+  $("why-line").hidden = true;
   $("auto-offer").hidden = partial;
 }
 
@@ -146,21 +146,22 @@ function updateButton() {
   const run = $("run");
   const n = (() => {
     try {
-      return purchaseCount(thesisFromForm()).first;
+      return purchaseCount(thesisFromForm(), auditCount).first;
     } catch (err) {
-      problem(state.company ? err.message : "Pick a company, then add at least one reason.");
+      problem(state.company ? err.message : "Pick a company, then write at least one assumption.");
       return 0;
     }
   })();
-  if (n) problem("Each reason is one purchase. Bad news about the price adds one second opinion.");
+  if (n) problem("An audit buys about 8 answers per line and 4 about the company.");
   const ready = account.address && account.chainOk;
   showSteps();
   const silent = n && ready ? quietSigner() : null;
   $("cost-line").textContent = !n
     ? ""
-    : `${n} purchase${n === 1 ? "" : "s"}, up to ${dollars(n * MAX_UUSDC)} test USDC. ${silent
+    : `Up to ${n} purchase${n === 1 ? "" : "s"}, at most ${dollars(n * MAX_UUSDC)} test USDC. ${silent
       ? "Paid from the money set aside: no wallet pop-ups."
-      : `Your wallet will pop up ${n} time${n === 1 ? "" : "s"}.`}`;
+      : n > 3 ? `Your wallet would pop up to ${n} times: press "Keep watching it" instead, which asks twice and then never again.`
+        : `Your wallet will pop up ${n} time${n === 1 ? "" : "s"}.`}`;
   const short = !silent && account.escrow !== null && n && account.escrow < BigInt(n * MAX_UUSDC);
   run.disabled = !(ready && n) || state.running || Boolean(short);
   if (!state.running) {
@@ -191,7 +192,7 @@ async function minerFor(id) {
 }
 
 /** The most one check of the current form can spend, in micro-USDC. Throws when there is nothing to check. */
-export const worstCost = () => worstCostUnits(thesisFromForm());
+export const worstCost = () => worstCostUnits(thesisFromForm(), auditCount);
 
 /**
  * One check, signed by `signer` (the connected wallet unless told otherwise). `auto` is set for a run by the
@@ -207,7 +208,7 @@ export async function run(signer = walletSigner(), auto = null) {
     say(err.message);
     return { stopped: err.message, changed: [] };
   }
-  if (!auto && state.spent + worstCostUnits(thesis) > SESSION_CAP_UUSDC) {
+  if (!auto && state.spent + worstCostUnits(thesis, auditCount) > SESSION_CAP_UUSDC) {
     say(`Not started: this could take the session past ${dollars(SESSION_CAP_UUSDC)} test USDC (spent ${dollars(state.spent)}).`);
     return { stopped: "over the session limit", changed: [] };
   }
@@ -218,7 +219,6 @@ export async function run(signer = walletSigner(), auto = null) {
   const usedHashes = ownPurchases().map((r) => r.signalHash).filter(Boolean);
   const shown = [];
   const keys = new Set();
-  let current = null;
   let runSpent = 0;
   const own = (record, assumptionId) => ({
     ...record, company: thesis.company.name, assumptionId, ...(auto ? { auto: true, fundingTx: auto.fundingTx ?? null } : {}),
@@ -226,7 +226,6 @@ export async function run(signer = walletSigner(), auto = null) {
   let asked = 0;
   const purchase = async (plan, assumption) => {
     asked += 1;
-    current = assumption;
     if (auto?.stopped()) throw new Stop("Stopped by you.");
     if (auto && runSpent + MAX_UUSDC > RUN_CAP_UUSDC) throw new Stop(`This run reached its ${dollars(RUN_CAP_UUSDC)} limit.`);
     say(auto || signer.quiet ? `Buying: ${assumption.text}` : `Wallet pop-up ${asked}, confirm it: ${assumption.text}`);
@@ -239,7 +238,7 @@ export async function run(signer = walletSigner(), auto = null) {
           if (auto) runSpent += units;
           else state.spent += units;
           keys.add(record.key);
-          saveRecord(own(record, current.id));
+          saveRecord(own(record, assumption.id));
           updateButton();
         },
       });
@@ -255,15 +254,23 @@ export async function run(signer = walletSigner(), auto = null) {
     return out;
   };
   const onCard = (card) => {
-    const before = previous?.cards?.find((c) => c.id === card.id)?.status;
-    if (before && before !== card.status) card.was = before;
+    // A written assumption is the same one only if its words are the same.
+    const last = previous?.cards?.find((c) => c.id === card.id && (!card.audit || c.text === card.text));
+    if (last?.status && last.status !== card.status) card.was = last.status;
+    if (card.audit && last?.audit) {
+      const seen = new Set(last.audit.against.map((p) => p.text));
+      card.fresh = card.audit.against.filter((p) => !seen.has(p.text)).length;
+    }
     shown.push(card);
     showCards(shown, null, true);
   };
   let result;
   try {
     const onRelated = (record, assumption) => saveRecord(own(record, assumption.id));
-    result = await runCheck({ thesis, lib, purchase, signalFor, address: signer.address, usedHashes, onCard, onRelated });
+    const reports = async () => (await (await fetch(`/api/facts?cik=${thesis.company.cik}`)).json()).checks ?? null;
+    // Side by side only when no pop-up is involved: stacked wallet requests would expire before being approved.
+    const parallel = Boolean(auto || signer.quiet);
+    result = await runCheck({ thesis, lib, purchase, signalFor, address: signer.address, usedHashes, onCard, onRelated, reports, parallel });
   } catch (err) {
     result = { cards: shown, stopped: err instanceof Stop ? err.message : `Stopped: ${err.message}` };
   }
@@ -285,7 +292,7 @@ export async function run(signer = walletSigner(), auto = null) {
   await refreshBalances();
   await quiet?.refresh();
   updateButton();
-  return { stopped: result.stopped, changed: result.cards.filter((c) => c.was) };
+  return { stopped: result.stopped, changed: result.cards.filter((c) => c.was || c.fresh) };
 }
 
 export function chooseCompany(company) {
@@ -316,6 +323,7 @@ export function initFlow(hooks) {
   $("reasons").addEventListener("input", updateButton);
   $("reasons").addEventListener("submit", (event) => event.preventDefault());
   $("run").addEventListener("click", () => run(quietSigner() ?? undefined));
+  $("watch").addEventListener("click", () => $("auto-dialog").showModal());
   onAccount(() => {
     state.hooks.purchases();
     state.hooks.checks();

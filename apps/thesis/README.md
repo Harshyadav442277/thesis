@@ -1,28 +1,25 @@
 # Thesis
 
-A tripwire for an investment thesis, with receipts. You write down why you hold a US-listed stock as a few
-checkable assumptions. Thesis buys evidence for each one through Telegraph, applies fixed rules, and tells
-you only when a status changes. It is not an analyst and uses no language model.
+An investment auditor. You write the assumptions behind a position in your own words. Thesis keeps buying evidence
+through Telegraph, looks for what argues against each one, and alerts you when one may no longer hold.
+
+For each assumption it buys: news, adverse news, research, the company's accounts, its 8-K filings, the share price,
+the tone of the news and a fact check. It adds the company's own SEC figures against a year earlier (free, direct from
+the SEC). Two language models from two miners label each piece for or against; a fixed rule gives HOLDING, WEAKENING,
+BROKEN or UNKNOWN. **What you write is sent to miners and is publicly visible.** Price and filing alerts also exist.
 
 **Network: Telegraph testnet (devnode), test USDC on Ethereum Sepolia.**
 
-**Live page:** https://thesis-tripwire-next.vercel.app (a snapshot of real testnet purchases).
+**Live page:** https://thesis-tripwire-next.vercel.app
+
+Continuous watching: on the page, "Keep watching it" (while the tab stays open); with the page closed,
+`node apps/thesis/bin/thesis.mjs watch <thesis.json> --live` or the OpenClaw job. A thesis file holds assumptions as
+`{ "id": "claim-1", "type": "claim", "text": "Debt stays low" }`.
 
 **State of this build (2026-12-07):** run live on testnet for Apple and Microsoft, including one routed second
 source (Dec 1), and once as a scheduled job inside OpenClaw. Apple was run again on Dec 7 after the node renumbered
 miners: three purchases, three verified signal records. Records: [evidence/](evidence/). What is unproven:
 [GAPS.md](GAPS.md).
-
-**What you tell it on the web page:** the company; why you own it (never leaves your browser); a fall in
-price that should worry you, in per cent from your first check or as a dollar level; and whether new
-8-K filings matter. A per cent rule's first check records the starting point and can only come out HOLDING or UNKNOWN.
-
-**Check why you own it (free, no wallet).** Say your reason ("sales keep growing and debt stays low"). Thesis compares
-the company's latest 10-K or 10-Q with a year earlier and shows the evidence against it, with a link to the filing,
-plus anything else going the wrong way. Six checks: sales, profit, profit per sale, cash from the business, long-term
-debt and share count. These figures come straight from the SEC's public data, **not through Telegraph**, and carry no
-Telegraph receipt: the miners tried for company figures on 8 Dec returned none, or judged on years-old ones. Agents
-get the same through the MCP tool `thesis_reasons`.
 
 ## Five questions
 

@@ -36,7 +36,7 @@ function drop(value, label) {
 // The warning band is half the fall, at most 5%, so a first answer never starts inside it.
 const fallReason = (id, type, pct, text) => ({ id, text, type, drop_pct: pct, warn_pct: Math.min(5, pct / 2) });
 
-export function buildThesis({ name, ticker, cik, price, priceDrop, marketCapBillions, marketCapDrop, since }, now = Date.now()) {
+export function buildThesis({ name, ticker, cik, price, priceDrop, marketCapBillions, marketCapDrop, since, claims }, now = Date.now()) {
   const company = trimmed(name);
   need(company, "Enter the company name.");
   const symbol = trimmed(ticker).toUpperCase();
@@ -46,6 +46,12 @@ export function buildThesis({ name, ticker, cik, price, priceDrop, marketCapBill
   need(!digits || (/^\d{1,10}$/.test(digits) && Number(digits) > 0), "The SEC CIK number must be 1 to 10 digits.");
 
   const assumptions = [];
+  // One written assumption per line, in the owner's words.
+  const lines = (Array.isArray(claims) ? claims : trimmed(claims).split("\n")).map(trimmed).filter(Boolean);
+  need(lines.length <= 5, "Write at most 5 assumptions.");
+  need(lines.every((line) => line.length <= 200), "Keep each assumption under 200 characters.");
+  need(!lines.length || digits, "An audit needs a company from the list.");
+  lines.forEach((line, i) => assumptions.push({ id: `claim-${i + 1}`, text: line, type: "claim" }));
   const priceFall = drop(priceDrop, "The price drop");
   if (priceFall !== null) {
     assumptions.push(fallReason("price-floor", "price_floor", priceFall, `${symbol} price has not dropped ${priceFall}%`));

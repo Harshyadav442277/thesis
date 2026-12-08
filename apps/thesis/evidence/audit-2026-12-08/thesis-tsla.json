@@ -1,0 +1,11 @@
+{
+  "id": "audit-tsla",
+  "name": "Tesla, Inc.",
+  "company": { "name": "Tesla, Inc.", "ticker": "TSLA", "cik": "0001318605" },
+  "cadence_minutes": 1440,
+  "budget": { "per_run_usd": 0.6, "total_usd": 2 },
+  "assumptions": [
+    { "id": "claim-1", "type": "claim", "text": "Car demand keeps growing" },
+    { "id": "claim-2", "type": "claim", "text": "Debt stays low" }
+  ]
+}

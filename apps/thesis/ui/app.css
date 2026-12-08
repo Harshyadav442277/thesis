@@ -345,3 +345,13 @@ button:disabled { opacity: 0.5; }
 .reason-results[hidden] { display: none; }
 .form .picks, .form #check-reasons, .form #reason-note, .form .alerts-h { grid-column: 1 / -1; }
 .form .picks label { display: flex; flex-direction: row; align-items: center; gap: 7px; font-weight: 500; }
+textarea[name="why"] { width: 100%; min-height: 6.5em; resize: vertical; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-weight: 400; }
+.form label.wide, .form .hint { grid-column: 1 / -1; }
+.card.audit { gap: 8px; }
+.audit details { width: 100%; }
+.audit summary { font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.evidence { display: grid; gap: 8px; margin: 8px 0 0; padding-left: 18px; font-size: 0.84rem; }
+.evidence li { overflow-wrap: anywhere; }
+#watch { width: 100%; }
+#example-audit { margin-bottom: 18px; }
+#example-audit:empty { display: none; }

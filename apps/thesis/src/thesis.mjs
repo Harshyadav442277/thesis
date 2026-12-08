@@ -12,6 +12,8 @@ const ASSUMPTION_KEYS = {
   price_floor: PRICE_KEYS,
   market_cap_floor: PRICE_KEYS,
   no_new_filing: ["id", "text", "type", "form", "since"],
+  // An assumption in the owner's words. Its text is sent to miners (audit.mjs).
+  claim: ["id", "text", "type"],
 };
 
 function need(ok, field, message) {
@@ -40,7 +42,9 @@ function assumption(value, field, now) {
   object(value, field, ASSUMPTION_KEYS[value.type]);
   need(matches(value.id, /^[a-z0-9-]{2,40}$/), `${field}.id`, "must match ^[a-z0-9-]{2,40}$");
   need(text(value.text), `${field}.text`, "must be a non-empty string");
-  if (value.type === "no_new_filing") {
+  if (value.type === "claim") {
+    need(value.text.length <= 200, `${field}.text`, "must be at most 200 characters");
+  } else if (value.type === "no_new_filing") {
     need(matches(value.form, /^[A-Z0-9][A-Z0-9/-]{0,11}$/), `${field}.form`, "must be an SEC form type");
     need(isoDate(value.since), `${field}.since`, "must be an ISO date (YYYY-MM-DD)");
     need(Date.parse(value.since) <= now, `${field}.since`, "must not be in the future");
@@ -71,7 +75,8 @@ export function validateThesis(thesis, { globalCapUsd = 2, now = Date.now() } = 
   need(budget.total_usd <= globalCapUsd, "budget.total_usd", `must not exceed the global cap ${globalCapUsd}`);
 
   const list = thesis.assumptions;
-  need(Array.isArray(list) && list.length >= 1 && list.length <= 6, "assumptions", "must hold 1 to 6 entries");
+  need(Array.isArray(list) && list.length >= 1 && list.length <= 8, "assumptions", "must hold 1 to 8 entries");
+  need(list.filter((item) => item?.type === "claim").length <= 5, "assumptions", "at most 5 written assumptions");
   list.forEach((item, i) => assumption(item, `assumptions[${i}]`, now));
   need(new Set(list.map((item) => item.id)).size === list.length, "assumptions", "ids must be unique");
 

@@ -2,14 +2,20 @@
 // narrowly allowed request. It holds no key, keeps nothing and logs nothing.
 
 const NODE = "https://devnode.telegraphprotocol.com/engine/v1/ask";
-const INTENTS = new Set(["STOCK_PRICE_US_EQUITY", "REGULATORY_FILING_MONITOR_GENERAL", "FINANCIAL_DATA_GENERAL"]);
-const MINERS = new Set(["6228", "5283", "6220"]);
-const PARAMS = new Set(["ticker", "asset", "entity", "period"]);
-const MAX_BODY = 4096;
+const INTENTS = new Set([
+  "STOCK_PRICE_US_EQUITY", "REGULATORY_FILING_MONITOR_GENERAL", "FINANCIAL_DATA_GENERAL", "NEWS_SEARCH_GENERAL",
+  "RESEARCH_QUERY_GENERAL", "FACT_CHECK_GENERAL", "SENTIMENT_ANALYSIS_GENERAL", "CHAT_COMPLETION_GENERAL",
+]);
+const MINERS = new Set(["6228", "5283", "6220", "5408", "5307", "6204", "6121", "4406", "4410", "6183"]);
+// The longest value of each input.
+const PARAMS = new Map(Object.entries({
+  ticker: 12, asset: 120, entity: 120, period: 40, query: 200, question: 400, claim: 300, text: 1000, message: 2000,
+}));
+const MAX_BODY = 12_000;
 const TIMEOUT_MS = 58_000;
 
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-const short = ([key, value]) => PARAMS.has(key) && typeof value === "string" && value.length <= 120;
+const short = ([key, value]) => PARAMS.has(key) && typeof value === "string" && value.length <= PARAMS.get(key);
 
 /** The only requests that are forwarded, or null. */
 export function allowed(input) {

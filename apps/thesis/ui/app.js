@@ -1,6 +1,5 @@
 // The screen. Server data includes miner-supplied text: it is only ever set as text, never parsed as markup.
 import { chooseCompany, initFlow, ownPurchases } from "/flow.js";
-import { chooseReasonCompany, initReasons } from "/reasons.js";
 import { initSearch } from "/search.js";
 import { initShell, renderChecks } from "/shell.js";
 import { $, ADDRESS, ETHERSCAN, HASH, batchLink, el, link, money, open, purchaseRows, short, statusCard, when, play } from "/views.js";
@@ -42,6 +41,15 @@ function showExample() {
   $("example-updated").textContent = data.updatedAt ? `Last check ${when(data.updatedAt)}.` : "";
   $("example-cards").replaceChildren(...data.assumptions.map((a) =>
     statusCard(a.status ? { ...a, signalHash: signalOf(a) } : { ...a, status: "unknown", reason: "Not checked yet." })));
+}
+
+/** A recorded real audit, so the result can be read without a wallet. */
+async function showExampleAudit() {
+  const response = await fetch("/audit-example.json").catch(() => null);
+  const data = response?.ok ? await response.json().catch(() => null) : null;
+  if (!data) return;
+  $("example-audit").replaceChildren(el("h2", { text: `Real audit of ${data.company}, ${data.at.slice(0, 10)}` }),
+    ...data.cards.map(statusCard));
 }
 
 function summaryBox(label, value) {
@@ -157,11 +165,8 @@ async function start() {
       initWallet();
       initFlow({ purchases: renderRows, checks: renderChecks });
       initSpender();
-      initReasons();
-      await initSearch((company) => {
-        chooseCompany(company);
-        chooseReasonCompany(company);
-      });
+      await initSearch(chooseCompany);
+      showExampleAudit();
       renderRows();
     }
     if (!theses.length) problem("No valid thesis file in apps/thesis/theses. Run thesis check to see why.");
