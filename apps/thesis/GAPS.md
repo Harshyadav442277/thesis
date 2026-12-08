@@ -410,3 +410,12 @@ Later the same day, replacing parts of the block above:
 - At most two purchases in flight; HTTP 429, which charges nothing, is waited out and asked again.
 - Sentiment is shown and never changes a verdict. Fact check answered "Unverified" each time, so it has not counted.
 - Test spend on 8 Dec was about $2.50 test USDC across fresh state folders, past the app's own $2.00 overall cap.
+
+## Price-move emails (src/pulse.mjs, .github/workflows/price-alerts.yml)
+
+- **Proven:** 262 tests; real prices from miner 6228 change within minutes during market hours; the command printed a
+  real alert text with a forced threshold.
+- **OPEN:** no email has been delivered: it needs the owner's Resend key. No scheduled run has bought a price.
+- **Limit:** one price source. GitHub can delay or drop scheduled runs, so a move can be reported late or missed.
+  Scheduled workflows in a public repository are disabled after 60 days without activity.
+- **Limit:** for the repository owner only; page visitors cannot sign up.

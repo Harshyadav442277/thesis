@@ -1,0 +1,57 @@
+# Emails the repository owner when a watched share price moves fast. It does nothing on a schedule until the
+# repository variable PRICE_ALERTS is set to "on". Run logs here are public: the keys, the address and the watched
+# tickers are secrets, and the job prints no ticker or price.
+name: price-alerts
+
+on:
+  schedule:
+    # Every 15 minutes while US markets are open, off the hour because GitHub delays busy minutes.
+    - cron: "37,52 9 * * 1-5"
+      timezone: "America/New_York"
+    - cron: "7,22,37,52 10-15 * * 1-5"
+      timezone: "America/New_York"
+    - cron: "7 16 * * 1-5"
+      timezone: "America/New_York"
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: "Only send a test email (buys nothing)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-alerts
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: vars.PRICE_ALERTS == 'on' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+      THESIS_WATCH: ${{ secrets.THESIS_WATCH }}
+      THESIS_MOVE_PCT: ${{ vars.THESIS_MOVE_PCT }}
+      THESIS_MOVE_MINUTES: ${{ vars.THESIS_MOVE_MINUTES }}
+      THESIS_STATE_DIR: ${{ github.workspace }}/.pulse
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/cache/restore@v6
+        with:
+          path: .pulse
+          key: pulse-${{ github.run_id }}
+          restore-keys: pulse-
+      - run: node apps/thesis/bin/thesis.mjs pulse --live --send ${{ inputs.test_email && '--test-email' || '' }}
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: .pulse
+          key: pulse-${{ github.run_id }}

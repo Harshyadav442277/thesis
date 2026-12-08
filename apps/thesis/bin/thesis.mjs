@@ -6,6 +6,7 @@ import { config, ConfigError } from "../src/config.mjs";
 import { runEvidence } from "../src/evidence.mjs";
 import { redact } from "../src/payer.mjs";
 import { runProbe } from "../src/probe.mjs";
+import { pulseCommand } from "../src/pulse-command.mjs";
 import { runThesis, runWatch } from "../src/run.mjs";
 import { ThesisError } from "../src/thesis.mjs";
 import { startUi } from "../src/ui.mjs";
@@ -15,6 +16,8 @@ const HELP = `usage: thesis <command>
   run <thesis> [--live] [--openclaw] [--scenario <name>]
                      one cycle; fixtures unless --live
   watch <thesis> --live   keep auditing at the thesis cadence and print only what changed (Ctrl+C stops)
+  pulse [AAPL,TSLA] --live [--send] [--test-email]
+                     one price-move check; emails with --send, otherwise prints (see README)
   status <thesis> [--live]
   receipts <thesis> [--live]
   verify <0xhash>    read a signal record (free)
@@ -66,6 +69,14 @@ async function main([command = "help", ...args]) {
     const server = await startUi({ cfg: config(), port });
     console.log(`Thesis screen: http://127.0.0.1:${server.address().port}  (Ctrl+C to stop)`);
     return 0;
+  }
+  if (command === "pulse") {
+    const flags = args.filter((a) => a.startsWith("--"));
+    const rest = args.filter((a) => !a.startsWith("--"));
+    const unknown = flags.filter((a) => !["--live", "--send", "--test-email"].includes(a));
+    if (unknown.length || rest.length > 1) throw new UsageError("usage: thesis pulse [AAPL,TSLA] --live [--send] [--test-email]");
+    if (!flags.includes("--live") && !flags.includes("--test-email")) throw new UsageError("pulse buys prices, so it needs --live");
+    return pulseCommand({ list: rest[0], send: flags.includes("--send"), testEmail: flags.includes("--test-email") });
   }
   if (command === "check") {
     const { target } = parse(args, []);

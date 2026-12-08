@@ -202,3 +202,26 @@ come from our Season I app Morse (`telegraph-morse`, commit `e1ddd75`). Everythi
 Season II.
 
 More: [ARCHITECTURE.md](ARCHITECTURE.md), [OpenClaw skill](openclaw/thesis/SKILL.md).
+
+## Price-move emails
+
+Emails you when a watched share price rises or falls 3% or more within an hour (also across an overnight gap). Prices
+are bought on Telegraph, a move is read twice before sending, and there is at most one email per company and direction
+every two hours. It runs on GitHub's schedule every 15 minutes during US market hours, so nothing has to stay open;
+GitHub can delay or skip a run. Email goes through [Resend](https://resend.com); without your own verified domain its
+test sender delivers only to the address of your Resend account.
+
+Set up, from any folder (each `secret set` asks you to paste the value):
+
+```
+gh secret set RESEND_API_KEY -R Harshyadav442277/thesis
+gh secret set ALERT_EMAIL_TO -R Harshyadav442277/thesis
+gh secret set TELEGRAPH_API_KEY -R Harshyadav442277/thesis
+gh secret set THESIS_WATCH -R Harshyadav442277/thesis        # e.g. TSLA,AAPL (up to 5)
+gh workflow run price-alerts.yml -R Harshyadav442277/thesis -f test_email=true
+gh variable set PRICE_ALERTS -R Harshyadav442277/thesis --body on
+```
+
+Cost: about $0.27 test USDC per company per trading day. Change the rule with the variables `THESIS_MOVE_PCT` and
+`THESIS_MOVE_MINUTES`; set `PRICE_ALERTS` to `off` to stop. Run logs are public and name no company or price.
+Locally, without sending: `node apps/thesis/bin/thesis.mjs pulse TSLA --live`.
