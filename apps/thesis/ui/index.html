@@ -48,6 +48,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <h1 id="view-title">New check</h1>
+        <button type="button" class="alerts-btn" data-alerts>Get email alerts</button>
         <div class="wallet" data-app>
           <button type="button" class="lime" id="connect">Connect wallet</button>
           <button type="button" class="addr-chip" id="wallet-chip" aria-haspopup="true" aria-expanded="false" aria-controls="wallet-menu" hidden>
@@ -195,6 +196,23 @@
     </div>
   </div>
 
+  <dialog id="alerts-dialog" aria-labelledby="h-alerts">
+    <div class="dialog-head"><h2 id="h-alerts">Email alerts</h2><button type="button" class="close">Close</button></div>
+    <form id="alerts-form" class="form">
+      <p class="muted wide">Get an email when a share price rises or falls 3% within an hour. Checked every 15 minutes while US markets are open. Free, no wallet.</p>
+      <label class="wide">Company
+        <select name="ticker"><option value="TSLA">Tesla (TSLA)</option><option value="AAPL">Apple (AAPL)</option><option value="NVDA">Nvidia (NVDA)</option></select>
+      </label>
+      <label class="wide">Your email
+        <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <button type="submit" class="lime big wide" id="alerts-send">Email me</button>
+      <p class="hint">Your address is stored only to send these alerts. Every email has a link to stop.</p>
+    </form>
+    <button type="button" class="lime big" id="alerts-stop" hidden>Stop these alerts</button>
+    <p class="note" id="alerts-note" role="status"></p>
+  </dialog>
+
   <dialog id="check-detail" class="drawer" aria-labelledby="h-check-detail">
     <div class="dialog-head"><h2 id="h-check-detail">Check</h2><button type="button" class="close">Close</button></div>
     <div id="check-body"></div>
@@ -260,7 +278,7 @@
       <p>Yes, while this page stays open. Checks can run on a schedule, every 6 or 24 hours, using a small spending wallet that you fund from your own wallet. It can spend only what you put in it, and its key stays in this browser, so clearing browser data loses what is left in it. The page must stay open: close the tab and nothing runs. To check with the page closed, use the command line with your own Telegraph key, or OpenClaw, which runs the same checks on a schedule; see the source code for the steps.</p>
       <button type="button" class="lime" id="open-auto">Set up automatic checks</button>
     </details>
-    <details><summary>Where are my results kept?</summary><p>Only in this browser, per wallet, and so is the spending wallet's key. Nothing is sent to a server except the purchases themselves.</p></details>
+    <details><summary>Where are my results kept?</summary><p>Only in this browser, per wallet, and so is the spending wallet's key. Nothing is sent to a server except the purchases themselves and, if you sign up for email alerts, your email address and the company you chose.</p></details>
     <details id="faq-current" hidden><summary>How current is the example?</summary><p id="current"></p></details>
   </dialog>
 

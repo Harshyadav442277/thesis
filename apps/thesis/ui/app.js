@@ -1,5 +1,6 @@
 // The screen. Server data includes miner-supplied text: it is only ever set as text, never parsed as markup.
 import { chooseCompany, initFlow, ownPurchases } from "/flow.js";
+import { initAlerts } from "/alerts.js";
 import { initSearch } from "/search.js";
 import { initShell, renderChecks } from "/shell.js";
 import { $, ADDRESS, ETHERSCAN, HASH, batchLink, el, link, money, open, purchaseRows, short, statusCard, when, play } from "/views.js";
@@ -167,6 +168,7 @@ async function start() {
       initSpender();
       await initSearch(chooseCompany);
       showExampleAudit();
+      initAlerts();
       renderRows();
     }
     if (!theses.length) problem("No valid thesis file in apps/thesis/theses. Run thesis check to see why.");

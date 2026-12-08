@@ -1,6 +1,6 @@
-# Emails the repository owner when a watched share price moves fast. It does nothing on a schedule until the
-# repository variable PRICE_ALERTS is set to "on". Run logs here are public: the keys, the address and the watched
-# tickers are secrets, and the job prints no ticker or price.
+# Checks the prices website visitors asked to be told about and, on a fast move, has the website mail them.
+# It does nothing on a schedule until the repository variable PRICE_ALERTS is "on", and buys nothing while nobody
+# is subscribed. No email address ever reaches this job: the website holds them. Run logs here are public.
 name: price-alerts
 
 on:
@@ -13,14 +13,11 @@ on:
     - cron: "7 16 * * 1-5"
       timezone: "America/New_York"
   workflow_dispatch:
-    inputs:
-      test_email:
-        description: "Only send a test email (buys nothing)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
+  # Lets the job ask GitHub for a signed token that proves to the website who is calling.
+  id-token: write
 
 concurrency:
   group: price-alerts
@@ -33,9 +30,6 @@ jobs:
     timeout-minutes: 8
     env:
       TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
-      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-      ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
-      THESIS_WATCH: ${{ secrets.THESIS_WATCH }}
       THESIS_MOVE_PCT: ${{ vars.THESIS_MOVE_PCT }}
       THESIS_MOVE_MINUTES: ${{ vars.THESIS_MOVE_MINUTES }}
       THESIS_STATE_DIR: ${{ github.workspace }}/.pulse
@@ -49,7 +43,7 @@ jobs:
           path: .pulse/pulse.json
           key: pulse-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: pulse-
-      - run: node apps/thesis/bin/thesis.mjs pulse --live --send ${{ inputs.test_email && '--test-email' || '' }}
+      - run: node apps/thesis/bin/thesis.mjs pulse --live --send
       - uses: actions/cache/save@v6
         if: always()
         with:

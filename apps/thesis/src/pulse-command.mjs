@@ -1,44 +1,62 @@
-// `thesis pulse`: reads the settings and runs one round. Everything comes from the environment or apps/thesis/.env.
+// `thesis pulse`: one round of price checks. With --send the watched companies come from the website's sign-ups
+// and the website sends the mail; without it, name the companies and the alert is only printed.
+import { AUDIENCE, SITE } from "../relay/alerts.mjs";
 import { catalogue } from "./catalogue.mjs";
 import { APP_DIR, config, envFileTracked, loadEnv, stateDir } from "./config.mjs";
-import { sendEmail } from "./email.mjs";
 import { anjomanPayer } from "./payer.mjs";
 import { MAX_TICKERS, RULE, runPulse } from "./pulse.mjs";
 import { DEFAULT_SOURCES } from "./sources.mjs";
 
 const positive = (value, fallback) => (Number(value) > 0 ? Number(value) : fallback);
 
-export async function pulseCommand({ list, send = false, testEmail = false }, { env = process.env, log = console.log } = {}) {
+/** Hands an alert to the website. GitHub signs a short-lived token saying which repository's job this is. */
+export function viaWebsite(site, env, send = fetch) {
+  return async ({ ticker, subject, text, id }) => {
+    try {
+      const identity = await send(`${env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${AUDIENCE}`, {
+        headers: { Authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+      });
+      const { value } = await identity.json();
+      const response = await send(`${site}/api/alerts?do=notify`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${value}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ticker, subject, text, id }),
+        signal: AbortSignal.timeout(55_000),
+      });
+      const out = await response.json().catch(() => ({}));
+      if (response.ok && out.failed === 0) return { ok: true, sent: out.sent };
+      return { ok: false, why: response.ok ? `${out.failed} not delivered` : `HTTP ${response.status}` };
+    } catch (err) {
+      return { ok: false, why: err.name };
+    }
+  };
+}
+
+export async function pulseCommand({ list, send = false }, { env = process.env, log = console.log, get: read = fetch } = {}) {
   const file = loadEnv(APP_DIR);
   const get = (name) => env[name] || file[name] || "";
-  const tickers = [...new Set(String(list || get("THESIS_WATCH")).split(/[\s,]+/).map((t) => t.toUpperCase()).filter(Boolean))];
-  const mailbox = { apiKey: get("RESEND_API_KEY"), to: get("ALERT_EMAIL_TO"), from: get("ALERT_EMAIL_FROM") || "Thesis <onboarding@resend.dev>" };
-  const wantsMail = send || testEmail;
-  const missing = [
-    ...(wantsMail && !mailbox.apiKey ? ["RESEND_API_KEY"] : []),
-    ...(wantsMail && !mailbox.to ? ["ALERT_EMAIL_TO"] : []),
-    ...(!testEmail && !tickers.length ? ["THESIS_WATCH"] : []),
-    ...(!testEmail && !get("TELEGRAPH_API_KEY") ? ["TELEGRAPH_API_KEY"] : []),
-  ];
-  if (missing.length) {
-    log(`Not set up yet. Missing: ${missing.join(", ")}`);
-    // Nothing configured at all is a fresh copy, not a failure; half a setup is.
-    return !mailbox.apiKey && !mailbox.to && !tickers.length ? 0 : 3;
+  const site = get("ALERT_SITE") || SITE;
+  let tickers;
+  if (send) {
+    const status = await (await read(`${site}/api/alerts?do=watch`)).json().catch(() => ({}));
+    if (!status.ready) {
+      log("Email alerts are not set up on the website yet, so nothing was bought.");
+      return 0;
+    }
+    tickers = status.watch;
+    if (!tickers.length) {
+      log("Nobody is subscribed, so nothing was bought.");
+      return 0;
+    }
+  } else {
+    tickers = [...new Set(String(list ?? "").split(/[\s,]+/).map((t) => t.toUpperCase()).filter(Boolean))];
   }
-
-  if (testEmail) {
-    const sent = await sendEmail(mailbox, {
-      subject: "Thesis price alerts: test",
-      text: "This is a test. Price alerts from Thesis will arrive at this address.",
-      id: `thesis-pulse-test-${Date.now()}`,
-    });
-    log(sent.ok ? "Test email accepted. Check your inbox and spam folder." : `The test email was not accepted (${sent.why}).`);
-    return sent.ok ? 0 : 1;
+  if (!tickers.length || tickers.length > MAX_TICKERS || tickers.some((t) => !/^[A-Z.]{1,6}$/.test(t))) {
+    log(`Name 1 to ${MAX_TICKERS} US tickers separated by commas.`);
+    return 3;
   }
-
-  const bad = tickers.filter((t) => !/^[A-Z.]{1,6}$/.test(t));
-  if (bad.length || tickers.length > MAX_TICKERS) {
-    log(`THESIS_WATCH must be 1 to ${MAX_TICKERS} US tickers separated by commas.`);
+  if (!get("TELEGRAPH_API_KEY")) {
+    log("TELEGRAPH_API_KEY is not set");
     return 3;
   }
   if (envFileTracked()) {
@@ -54,7 +72,7 @@ export async function pulseCommand({ list, send = false, testEmail = false }, { 
   }
   const rule = { ...RULE, pct: positive(get("THESIS_MOVE_PCT"), RULE.pct), minutes: positive(get("THESIS_MOVE_MINUTES"), RULE.minutes) };
   const { exitCode } = await runPulse({
-    tickers, rule, payer: anjomanPayer(cfg), mail: send ? (email) => sendEmail(mailbox, email) : null,
+    tickers, rule, payer: anjomanPayer(cfg), mail: send ? viaWebsite(site, env) : null,
     dir: stateDir(env), relatedParty: cfg.relatedParty, log, discreet: Boolean(env.CI),
   });
   return exitCode;

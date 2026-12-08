@@ -4,9 +4,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { sendEmail } from "../src/email.mjs";
 import { movement, runPulse } from "../src/pulse.mjs";
-import { pulseCommand } from "../src/pulse-command.mjs";
+import { pulseCommand, viaWebsite } from "../src/pulse-command.mjs";
 
 const MIN = 60_000;
 const T = Date.parse("2026-12-08T15:00:00Z");
@@ -105,21 +104,24 @@ test("a public run log names no company and no price", async () => {
   s.done();
 });
 
-test("the mailer asks Resend once and never reports the address", async () => {
-  let call;
-  const send = async (url, init) => {
-    call = { url, init };
-    return new Response(JSON.stringify({ name: "validation_error", message: "you can only send to me@example.com" }), { status: 403 });
-  };
-  const out = await sendEmail({ apiKey: "k", from: "a@resend.dev", to: "me@example.com" }, { subject: "s", text: "t", id: "i" }, send);
-  assert.equal(call.url, "https://api.resend.com/emails");
-  assert.match(JSON.parse(call.init.body).html, /^<pre/);
-  assert.equal(call.init.headers["Idempotency-Key"], "i");
-  assert.deepEqual(out, { ok: false, why: "HTTP 403 validation_error" });
+test("with nobody subscribed, or the site not set up, nothing is bought", async () => {
+  const lines = [];
+  for (const status of [{ ready: false, watch: [] }, { ready: true, watch: [] }]) {
+    const get = async () => new Response(JSON.stringify(status));
+    assert.equal(await pulseCommand({ send: true }, { env: {}, log: (l) => lines.push(l), get }), 0);
+  }
+  assert.match(lines.join(" "), /not set up.*Nobody is subscribed/);
 });
 
-test("an empty setup is quiet and half a setup is an error", async () => {
-  const log = () => {};
-  assert.equal(await pulseCommand({ send: true }, { env: {}, log }), 0);
-  assert.equal(await pulseCommand({ send: true, list: "TSLA" }, { env: {}, log }), 3);
+test("the job hands the website a signed token and reports mail it could not deliver", async () => {
+  const calls = [];
+  const send = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(JSON.stringify(url.includes("notify") ? { sent: 1, failed: 1 } : { value: "signed" }));
+  };
+  const env = { ACTIONS_ID_TOKEN_REQUEST_URL: "https://id.example/t?x=1", ACTIONS_ID_TOKEN_REQUEST_TOKEN: "r" };
+  const out = await viaWebsite("https://site.example", env, send)({ ticker: "TSLA", subject: "s", text: "t", id: "i" });
+  assert.match(calls[0].url, /audience=thesis-alerts$/);
+  assert.equal(calls[1].init.headers.Authorization, "Bearer signed");
+  assert.deepEqual(out, { ok: false, why: "1 not delivered" });
 });

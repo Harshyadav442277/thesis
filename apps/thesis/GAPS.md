@@ -419,3 +419,9 @@ Later the same day, replacing parts of the block above:
 - **Limit:** one price source. GitHub can delay or drop scheduled runs, so a move can be reported late or missed.
   Scheduled workflows in a public repository are disabled after 60 days without activity.
 - **Limit:** for the repository owner only; page visitors cannot sign up.
+
+Later on 8 Dec, replacing the owner-only version above: visitors sign up on the website (relay/alerts.mjs).
+- **Proven:** sign-up, confirm, stop in tests and in a browser with a stand-in mail service; the live functions answer.
+- **OPEN:** no storage or mail account is set on the live site yet, so no real mail has been sent to anyone.
+- **OPEN:** Google may refuse sign-ins from a server; the sender's address is visible to every subscriber.
+- **Limit:** an open form can make the sender mail a stranger one confirmation a day per company, up to the cap of 50.

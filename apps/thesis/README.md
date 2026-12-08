@@ -205,23 +205,17 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md), [OpenClaw skill](openclaw/thesis/SKILL
 
 ## Price-move emails
 
-Emails you when a watched share price rises or falls 3% or more within an hour (also across an overnight gap). Prices
-are bought on Telegraph, a move is read twice before sending, and there is at most one email per company and direction
-every two hours. It runs on GitHub's schedule every 15 minutes during US market hours, so nothing has to stay open;
-GitHub can delay or skip a run. Email goes through [Resend](https://resend.com); without your own verified domain its
-test sender delivers only to the address of your Resend account.
+On the website, "Get email alerts": a visitor picks Tesla, Apple or Nvidia and gives an address. After following the
+link in the confirmation mail they get an email when that share price rises or falls 3% or more within an hour. Every
+alert has a link to stop. Prices are bought on Telegraph and a move is read twice before anything is sent.
 
-Set up, from any folder (each `secret set` asks you to paste the value):
+GitHub runs the check every 15 minutes in US market hours (`.github/workflows/price-alerts.yml`, on when the
+repository variable `PRICE_ALERTS` is `on`). It buys nothing while nobody is subscribed. The website keeps the
+addresses in a private Vercel Blob file and sends the mail, so no address reaches GitHub; the job proves who it is
+with GitHub's signed identity token.
 
-```
-gh secret set RESEND_API_KEY -R Harshyadav442277/thesis
-gh secret set ALERT_EMAIL_TO -R Harshyadav442277/thesis
-gh secret set TELEGRAPH_API_KEY -R Harshyadav442277/thesis
-gh secret set THESIS_WATCH -R Harshyadav442277/thesis        # e.g. TSLA,AAPL (up to 5)
-gh workflow run price-alerts.yml -R Harshyadav442277/thesis -f test_email=true
-gh variable set PRICE_ALERTS -R Harshyadav442277/thesis --body on
-```
+The operator sets up, on the Vercel project: a private Blob store, and either `GMAIL_USER` with
+`GMAIL_APP_PASSWORD`, or `RESEND_API_KEY` with `ALERT_EMAIL_FROM` on a verified domain. Then redeploy.
 
-Cost: about $0.27 test USDC per company per trading day. Change the rule with the variables `THESIS_MOVE_PCT` and
-`THESIS_MOVE_MINUTES`; set `PRICE_ALERTS` to `off` to stop. Run logs are public and name no company or price.
+Cost to the operator: about $0.27 test USDC per subscribed company per trading day. Sign-ups are capped at 50.
 Locally, without sending: `node apps/thesis/bin/thesis.mjs pulse TSLA --live`.

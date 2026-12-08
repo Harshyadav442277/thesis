@@ -355,3 +355,6 @@ textarea[name="why"] { width: 100%; min-height: 6.5em; resize: vertical; padding
 #watch { width: 100%; }
 #example-audit { margin-bottom: 18px; }
 #example-audit:empty { display: none; }
+.alerts-btn { margin-left: auto; margin-right: 10px; font-weight: 700; }
+#alerts-dialog { max-width: 26rem; }
+#alerts-dialog .wide { grid-column: 1 / -1; }

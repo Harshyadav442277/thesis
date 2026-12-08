@@ -59,7 +59,7 @@ const loaded = real("/data.json").then((response) => response.json());
 const reply = (value) => new Response(JSON.stringify(value), { headers: { "Content-Type": "application/json" } });
 window.fetch = async (input, init) => {
   const url = new URL(input, location.origin);
-  if (!url.pathname.startsWith("/api/") || ["/api/ask", "/api/ledger", "/api/facts"].includes(url.pathname)) return real(input, init);
+  if (!url.pathname.startsWith("/api/") || ["/api/ask", "/api/ledger", "/api/facts", "/api/alerts"].includes(url.pathname)) return real(input, init);
   const data = await loaded;
   if (url.pathname === "/api/theses") return reply({ theses: data.theses, snapshotAt: ${JSON.stringify(snapshotAt)}, relay: true });
   if (url.pathname === "/api/transactions") return reply(data.transactions);
@@ -75,16 +75,20 @@ rmSync(SITE, { recursive: true, force: true });
 mkdirSync(SITE, { recursive: true });
 const SCREEN = [
   "app.css", "app.js", "views.js", "wallet.js", "flow.js", "check.js", "pay.js", "signers.js", "auto.js", "spender.js",
-  "search.js", "audit-card.js", "shell.js", "checks.js", "thesis-builder.js", "companies.json", "vendor/signer.js",
+  "search.js", "audit-card.js", "alerts.js", "shell.js", "checks.js", "thesis-builder.js", "companies.json", "vendor/signer.js",
 ];
 for (const name of SCREEN) cpSync(path.join(UI, name), path.join(SITE, name), { recursive: true });
 if (existsSync(path.join(UI, "audit-example.json"))) cpSync(path.join(UI, "audit-example.json"), path.join(SITE, "audit-example.json"));
 // One copy of the rules: the browser runs the same files as the command line.
 for (const name of LIB) cpSync(path.join(APP_DIR, "src", name), path.join(SITE, "lib", name));
-for (const name of ["ask.mjs", "ledger.mjs", "facts.mjs"]) cpSync(path.join(RELAY, name), path.join(SITE, "api", name));
+for (const name of ["ask.mjs", "ledger.mjs", "facts.mjs", "alerts.mjs", "_mailer.mjs"]) cpSync(path.join(RELAY, name), path.join(SITE, "api", name));
 writeFileSync(path.join(SITE, "index.html"),
   html.replace(SCRIPT, `<script src="/static-api.js" type="module"></script>\n  ${SCRIPT}`));
 writeFileSync(path.join(SITE, "static-api.js"), FETCH_SHIM);
+// Used by the email functions only. Everything else in the app runs without packages.
+writeFileSync(path.join(SITE, "package.json"), `${JSON.stringify({
+  private: true, dependencies: { "@vercel/blob": "2.9.0", nodemailer: "10.6.4" },
+}, null, 2)}\n`);
 writeFileSync(path.join(SITE, "data.json"), json);
 writeFileSync(path.join(SITE, "vercel.json"), `${JSON.stringify({
   functions: { "api/*.mjs": { maxDuration: 60 } },

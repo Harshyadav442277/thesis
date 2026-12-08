@@ -51,6 +51,7 @@ export function message(ticker, move, signalHash, rule = RULE) {
       `You get at most one email per company and direction every ${rule.quietMinutes / 60} hours. Not investment advice.`,
     ].join("\n"),
     id: `thesis-pulse-${ticker}-${move.direction}-${move.from.at}`,
+    ticker,
   };
 }
 

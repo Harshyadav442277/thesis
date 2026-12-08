@@ -16,8 +16,8 @@ const HELP = `usage: thesis <command>
   run <thesis> [--live] [--openclaw] [--scenario <name>]
                      one cycle; fixtures unless --live
   watch <thesis> --live   keep auditing at the thesis cadence and print only what changed (Ctrl+C stops)
-  pulse [AAPL,TSLA] --live [--send] [--test-email]
-                     one price-move check; emails with --send, otherwise prints (see README)
+  pulse AAPL,TSLA --live     one price-move check, printed
+  pulse --live --send        the same for what website visitors subscribed to; the website mails them
   status <thesis> [--live]
   receipts <thesis> [--live]
   verify <0xhash>    read a signal record (free)
@@ -73,10 +73,10 @@ async function main([command = "help", ...args]) {
   if (command === "pulse") {
     const flags = args.filter((a) => a.startsWith("--"));
     const rest = args.filter((a) => !a.startsWith("--"));
-    const unknown = flags.filter((a) => !["--live", "--send", "--test-email"].includes(a));
-    if (unknown.length || rest.length > 1) throw new UsageError("usage: thesis pulse [AAPL,TSLA] --live [--send] [--test-email]");
-    if (!flags.includes("--live") && !flags.includes("--test-email")) throw new UsageError("pulse buys prices, so it needs --live");
-    return pulseCommand({ list: rest[0], send: flags.includes("--send"), testEmail: flags.includes("--test-email") });
+    const unknown = flags.filter((a) => !["--live", "--send"].includes(a));
+    if (unknown.length || rest.length > 1) throw new UsageError("usage: thesis pulse [AAPL,TSLA] --live [--send]");
+    if (!flags.includes("--live")) throw new UsageError("pulse buys prices, so it needs --live");
+    return pulseCommand({ list: rest[0], send: flags.includes("--send") });
   }
   if (command === "check") {
     const { target } = parse(args, []);
