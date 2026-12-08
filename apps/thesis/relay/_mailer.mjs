@@ -3,11 +3,14 @@
 
 export function mailer(env = process.env, send = fetch) {
   if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) {
+    // One connection for all the mails of a request: a new sign-in for each would run past the time limit.
+    let transport;
     return async ({ to, subject, text, unsubscribe }) => {
       const { default: nodemailer } = await import("nodemailer");
       // Google shows the app password in groups of four; the spaces are not part of it.
-      const transport = nodemailer.createTransport({
+      transport ??= nodemailer.createTransport({
         service: "gmail",
+        pool: true,
         auth: { user: env.GMAIL_USER.trim(), pass: env.GMAIL_APP_PASSWORD.replace(/\s/g, "") },
       });
       await transport.sendMail({
