@@ -2,7 +2,7 @@
 // signs the same checks without a pop-up while this page stays open. The key is shown only when "Back up key"
 // is pressed, and is never logged or sent anywhere.
 import { createScheduler, escrowOf, INTERVAL_MS } from "/auto.js";
-import { refreshForm, run, setQuietPayer, worstCost } from "/flow.js";
+import { currentThesis, refreshForm, run, setQuietPayer, showThesis, worstCost } from "/flow.js";
 import { data, dollars, DIAMOND, toFundingUnits, USDC } from "/pay.js";
 import { spendingSigner } from "/signers.js";
 import { addressOf, newPrivateKey } from "/vendor/signer.js";
@@ -42,6 +42,47 @@ function drop() {
   }
 }
 
+// What is being watched, per wallet: the theses, whether watching is on, and when it last ran.
+const watchKey = () => `thesis-watch:${account.address}`;
+function watched() {
+  try {
+    const record = JSON.parse(localStorage.getItem(watchKey()));
+    return Array.isArray(record?.theses) ? record : { on: false, theses: [], lastAt: null };
+  } catch {
+    return { on: false, theses: [], lastAt: null };
+  }
+}
+function keepWatch(change) {
+  try {
+    localStorage.setItem(watchKey(), JSON.stringify({ ...watched(), ...change }));
+  } catch {
+    // Watched for this visit only.
+  }
+}
+/** Adds the thesis on screen, replacing an earlier one of the same company. */
+function remember() {
+  const now = currentThesis();
+  keepWatch({ theses: [...watched().theses.filter((t) => t.company.t !== now.company.t), now].slice(-5) });
+  return now;
+}
+
+function showWatched() {
+  const list = account.address ? watched().theses : [];
+  $("watched").replaceChildren(...list.map((t) => {
+    const stop = el("button", { type: "button", text: "Stop" });
+    stop.addEventListener("click", () => {
+      keepWatch({ theses: watched().theses.filter((other) => other.company.t !== t.company.t) });
+      if (!watched().theses.length) {
+        keepWatch({ on: false });
+        halt();
+      }
+      render();
+    });
+    const lines = t.form.why.split("\n").map((l) => l.trim()).filter(Boolean);
+    return el("li", {}, [el("span", { text: `${t.company.n}: ${lines.join("; ") || "price and filing alerts"}` }), stop]);
+  }));
+}
+
 const note = (message) => ($("spender-note").textContent = message);
 const noteNodes = (nodes) => $("spender-note").replaceChildren(...nodes);
 const plain = (err) => (err?.code === 4001 ? "You declined in your wallet." : String(err?.message ?? err).slice(0, 200));
@@ -70,6 +111,7 @@ function render() {
   $("auto-toggle").disabled = ui.busy || !there;
   $("auto-toggle").dataset.on = active() ? "1" : "";
   $("auto-status").textContent = statusText();
+  showWatched();
 }
 
 async function refreshEscrow() {
@@ -171,7 +213,10 @@ async function turnOn() {
   try {
     cost = worstCost();
   } catch (err) {
-    return note(`${err.message} Pick a company on New check first.`);
+    // Nothing on screen, but there may be saved theses to carry on watching.
+    if (!watched().theses.length) return note(`${err.message} Pick a company on New audit first.`);
+    showThesis(watched().theses[0]);
+    cost = worstCost();
   }
   ui.busy = true;
   render();
@@ -186,6 +231,8 @@ async function turnOn() {
       note("Waiting for Telegraph to show the money…");
       if (!(await waitFor(cost))) throw new Error("The money has not shown up yet. Wait a minute and press Turn on again.");
     }
+    remember();
+    keepWatch({ on: true });
     await begin();
   } catch (err) {
     note(plain(err));
@@ -199,7 +246,8 @@ function notify(changed) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   try {
     const line = (c) => (c.was ? `${c.text}: ${c.was} to ${c.status}` : `${c.text}: ${c.fresh} new piece(s) against`);
-    new Notification("Thesis: your assumptions changed", { body: changed.map(line).join("\n").slice(0, 240) });
+    const text = (c) => (c.turned ? `${c.text} turned worse: ${c.turned}` : line(c));
+    new Notification("Thesis: your assumptions changed", { body: changed.map(text).join("\n").slice(0, 240) });
   } catch {
     // Notifications are optional.
   }
@@ -226,7 +274,8 @@ async function tick() {
   if (ui.scheduler?.state().lastAt) refreshEscrow();
 }
 
-async function begin() {
+/** Starts the schedule. `resumeAt` keeps the timetable after a reload; otherwise the first run is now. */
+async function begin(resumeAt = null) {
   if ("Notification" in window && Notification.permission === "default") {
     Notification.requestPermission().catch(() => {});
   }
@@ -236,19 +285,32 @@ async function begin() {
   ui.scheduler = createScheduler({
     intervalMs: INTERVAL_MS[$("auto-every").value] ?? INTERVAL_MS[6],
     balance: () => escrowOf(addressOf(load().key)),
-    costOf: worstCost,
+    costOf: () => {
+      const first = watched().theses[0];
+      if (!first) throw new Error("nothing is being watched.");
+      showThesis(first);
+      return worstCost();
+    },
     run: async () => {
-      const current = load();
-      if (!current) throw new Error("the spending wallet is gone.");
-      const out = await run(spendingSigner(current.key), { fundingTx: current.fundingTx ?? null, stopped: () => ui.stop });
-      if (out?.changed.length) notify(out.changed);
-      return out;
+      let last = { stopped: null, changed: [] };
+      for (const thesis of watched().theses) {
+        const current = load();
+        if (!current) throw new Error("the spending wallet is gone.");
+        showThesis(thesis);
+        const out = await run(spendingSigner(current.key), { fundingTx: current.fundingTx ?? null, stopped: () => ui.stop });
+        if (out === null) return null;
+        if (out.changed.length) notify(out.changed);
+        last = out;
+        if (out.stopped) break;
+      }
+      keepWatch({ lastAt: Date.now() });
+      return last;
     },
   });
-  ui.scheduler.start(true);
+  ui.scheduler.start(true, resumeAt);
   ui.ticker = setInterval(tick, TICK_MS);
   ui.busy = false;
-  note("It uses the company and reasons on New check at the time of each run.");
+  note("It audits every thesis listed below at each run. Keep this page open.");
   render();
   const first = tick();
   render();
@@ -261,8 +323,21 @@ export function initSpender() {
   $("spender-hide").addEventListener("click", hideKey);
   $("spender-remove").addEventListener("click", remove);
   $("spender-fund").addEventListener("click", async () => (await fund()) && refreshEscrow());
+  $("watch").addEventListener("click", () => {
+    // While watching, the button adds the thesis on screen to the list.
+    if (active()) {
+      try {
+        note(`Now also watching ${remember().company.n}.`);
+      } catch (err) {
+        note(err.message);
+      }
+      render();
+    }
+    $("auto-dialog").showModal();
+  });
   $("auto-toggle").addEventListener("click", () => {
     if (!active()) return turnOn();
+    keepWatch({ on: false });
     halt();
     note("Switched off. Nothing more will be bought automatically.");
     render();
@@ -282,7 +357,16 @@ export function initSpender() {
       halt();
       note("Auto-check stopped because the connected wallet changed.");
     }
-    refreshEscrow();
+    refreshEscrow().then(resume);
   });
   render();
+}
+
+/** After a reload, watching carries on from where it was once the wallet is connected again. */
+function resume() {
+  if (active() || !account.address || !account.chainOk || !load()) return;
+  const record = watched();
+  if (!record.on || !record.theses.length) return;
+  const interval = INTERVAL_MS[$("auto-every").value] ?? INTERVAL_MS[24];
+  begin(Math.max(Date.now(), (record.lastAt ?? 0) + interval));
 }

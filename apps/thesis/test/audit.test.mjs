@@ -1,7 +1,7 @@
 // The audit: what is read from answers, what the judges may say, and the fixed rule. Buys nothing.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { auditClaims, auditCount, auditPlan, decide, judgeParts, names, readVerdict, recent, searchWords } from "../src/audit.mjs";
+import { auditClaims, auditCount, auditPlan, decide, judgeParts, names, readVerdict, recent, searchWords, worsened } from "../src/audit.mjs";
 import { blocking } from "../src/purchase.mjs";
 import { validateThesis } from "../src/thesis.mjs";
 import { buildThesis } from "../ui/thesis-builder.js";
@@ -137,4 +137,17 @@ test("a figure on another subject is not shown, and background figures can never
   assert.doesNotMatch(sent[0], /Profit/);
   assert.ok((await run("Debt stays low"))[0].missing.includes("news"));
   assert.equal((await run("Staff love the food"))[0].status, "weakening");
+});
+
+test("a company figure that turns worse is reported, and one that was already bad is not repeated", () => {
+  const at = (status, filed = "2026-07-01") => [{ reason: "sales", status, filed }];
+  assert.equal(worsened(at("holding"), at("broken")).length, 1);
+  assert.equal(worsened(at("broken"), at("broken")).length, 0);
+  assert.equal(worsened(at("broken"), at("broken", "2026-10-30")).length, 1);
+  assert.equal(worsened(at("broken"), at("holding", "2026-10-30")).length, 0);
+  assert.equal(worsened(undefined, at("broken")).length, 0);
+});
+
+test("one period of accounts or one price cannot support an assumption", () => {
+  assert.equal(decide([piece("accounts"), piece("price")], [ballot([], [0, 1]), ballot([], [0, 1])]).status, "unknown");
 });

@@ -170,6 +170,22 @@ function severe(check) {
 const reportItems = (checks) => (checks ?? []).filter((c) => c.status !== "unknown").map((c) =>
   item("report", `Company report: ${c.reason === "buyback" ? "share count " : ""}${c.text}`, { url: c.source ?? null, topic: c.reason, severe: severe(c) }));
 
+const FIGURES = {
+  sales: "Sales", profit: "Profit", margin: "Profit per sale", cash: "Cash from the business", debt: "Long-term debt",
+  buyback: "Share count",
+};
+export const figureName = (reason) => FIGURES[reason] ?? reason;
+const GRADE = { holding: 0, weakening: 1, broken: 2 };
+
+/** The company figures that turned worse since `before`: a lower grade, or still bad in a newer report. */
+export function worsened(before, now) {
+  return (now ?? []).filter((c) => {
+    const old = before?.find((b) => b.reason === c.reason);
+    if (!old || !(c.status in GRADE) || !(old.status in GRADE)) return false;
+    return GRADE[c.status] > GRADE[old.status] || (GRADE[c.status] > 0 && c.filed > old.filed);
+  });
+}
+
 /**
  * The figures to show for one assumption: those on its subject. When its words name none, all are shown as
  * background, which can be counted but can never break it.
@@ -239,7 +255,7 @@ export function decide(items, ballots, factcheck) {
     const [no, yes] = [count("against", i), count("support", i)];
     if (no === 2) against.push(piece);
     else if (no === 1) disputed.push(piece);
-    else if (yes === 2) support.push(piece);
+    else if (yes === 2 && piece.kind !== "accounts" && piece.kind !== "price") support.push(piece);
   });
   const checkedFalse = factcheck?.counted === true;
   let status = "unknown";

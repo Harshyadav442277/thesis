@@ -1,5 +1,7 @@
 // The screen. Server data includes miner-supplied text: it is only ever set as text, never parsed as markup.
 import { chooseCompany, initFlow, ownPurchases } from "/flow.js";
+import { figuresCard } from "/audit-card.js";
+import { figureName } from "/lib/audit.mjs";
 import { initSearch } from "/search.js";
 import { initShell, renderChecks } from "/shell.js";
 import { $, ADDRESS, ETHERSCAN, HASH, batchLink, el, link, money, open, purchaseRows, short, statusCard, when, play } from "/views.js";
@@ -48,8 +50,8 @@ async function showExampleAudit() {
   const response = await fetch("/audit-example.json").catch(() => null);
   const data = response?.ok ? await response.json().catch(() => null) : null;
   if (!data) return;
-  $("example-audit").replaceChildren(el("h2", { text: `Real audit of ${data.company}, ${data.at.slice(0, 10)}` }),
-    ...data.cards.map(statusCard));
+  $("example-audit").replaceChildren(...[el("h2", { text: `Real audit of ${data.company}, ${data.at.slice(0, 10)}` }),
+    ...data.cards.map(statusCard), figuresCard(data.figures, figureName)].filter(Boolean));
 }
 
 function summaryBox(label, value) {

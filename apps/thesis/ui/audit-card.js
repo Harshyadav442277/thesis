@@ -38,6 +38,23 @@ function group(title, pieces, open) {
   return [details];
 }
 
+const GRADE = { broken: "WORSE", weakening: "SLIPPING", holding: "FINE", unknown: "NO DATA" };
+
+/** The whole business against a year earlier, whatever the assumptions are about. */
+export function figuresCard(figures, named) {
+  if (!figures?.length) return null;
+  const bad = figures.filter((f) => f.status === "broken" || f.status === "weakening").length;
+  return el("article", { cls: "card audit" }, [
+    el("h3", { text: bad ? `The business: ${bad} of ${figures.length} figures going the wrong way` : "The business: no figure going the wrong way" }),
+    el("ul", { cls: "evidence" }, figures.map((f) => el("li", {}, [
+      el("span", { cls: `tag ${f.status}`, text: GRADE[f.status] ?? "NO DATA" }),
+      el("span", { text: ` ${named(f.reason)}: ${f.status === "unknown" ? "not given in a comparable form" : f.text} ` }),
+      ...(safe(f.source) ? [link("Filing", f.source)] : []),
+    ]))),
+    el("p", { cls: "muted", text: "From the company's SEC reports, against a year earlier. Read directly from the SEC, not bought through Telegraph." }),
+  ]);
+}
+
 export function auditCard(a) {
   const found = a.audit;
   const head = [el("span", { cls: `tag ${a.status}`, text: a.status.toUpperCase() })];

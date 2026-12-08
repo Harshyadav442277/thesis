@@ -2,7 +2,8 @@
 import { buy, purchaseCount, runCheck, Stop, worstCostUnits } from "/check.js";
 import { RUN_CAP_UUSDC } from "/auto.js";
 import { SESSION_CAP_UUSDC, MAX_UUSDC, dollars } from "/pay.js";
-import { auditClaims, auditCount } from "/lib/audit.mjs";
+import { auditClaims, auditCount, figureName, worsened } from "/lib/audit.mjs";
+import { figuresCard } from "/audit-card.js";
 import { errorText, normalise, readSignal } from "/lib/receipt.mjs";
 import { evaluate } from "/lib/rules.mjs";
 import { planFor, RELATED_PARTY } from "/lib/sources.mjs";
@@ -108,11 +109,11 @@ function thesisFromForm() {
   return withBases(thesis, ownChecks());
 }
 
-function showCards(cards, at, partial = false) {
+function showCards(cards, at, partial = false, figures = null) {
   $("h-results").textContent = `${state.company.n}: ${partial ? "checking now" : `last check, ${when(at)}`}`;
   $("updated").textContent = "";
   $("results-empty").hidden = true;
-  $("assumptions").replaceChildren(...cards.map(statusCard));
+  $("assumptions").replaceChildren(...[...cards.map(statusCard), figuresCard(figures, figureName)].filter(Boolean));
   $("why-line").hidden = true;
   $("auto-offer").hidden = partial;
 }
@@ -120,7 +121,7 @@ function showCards(cards, at, partial = false) {
 /** Own results when this wallet has checked this company, otherwise a calm empty state. */
 function showResults() {
   const last = account.address && state.company ? lastFor(ownChecks(), state.company.t) : null;
-  if (last?.cards?.length) return showCards(last.cards, last.at);
+  if (last?.cards?.length) return showCards(last.cards, last.at, false, last.figures);
   $("h-results").textContent = "Results";
   $("updated").textContent = "";
   $("assumptions").replaceChildren();
@@ -220,6 +221,7 @@ export async function run(signer = walletSigner(), auto = null) {
   const usedHashes = ownPurchases().map((r) => r.signalHash).filter(Boolean);
   const shown = [];
   const keys = new Set();
+  let figures = null;
   let runSpent = 0;
   const own = (record, assumptionId) => ({
     ...record, company: thesis.company.name, assumptionId, ...(auto ? { auto: true, fundingTx: auto.fundingTx ?? null } : {}),
@@ -273,7 +275,10 @@ export async function run(signer = walletSigner(), auto = null) {
   let result;
   try {
     const onRelated = (record, assumption) => saveRecord(own(record, assumption.id));
-    const reports = async () => (await (await fetch(`/api/facts?cik=${thesis.company.cik}`)).json()).checks ?? null;
+    const reports = async () => {
+      figures = (await (await fetch(`/api/facts?cik=${thesis.company.cik}`)).json()).checks ?? null;
+      return figures;
+    };
     // Side by side only when no pop-up is involved: stacked wallet requests would expire before being approved.
     const parallel = Boolean(auto || signer.quiet);
     result = await runCheck({ thesis, lib, purchase, signalFor, address: signer.address, usedHashes, onCard, onRelated, reports, parallel });
@@ -287,7 +292,7 @@ export async function run(signer = walletSigner(), auto = null) {
     const bought = ownPurchases().filter((r) => keys.has(r.key));
     keep(checksKey(), addCheck(ownChecks(), {
       id: `${at}:${thesis.company.ticker}`, at, ticker: thesis.company.ticker, company: thesis.company.name,
-      cards: result.cards, keys: [...keys], cost: totalCost(bought), form: readForm(), ...(auto ? { auto: true } : {}),
+      cards: result.cards, figures, keys: [...keys], cost: totalCost(bought), form: readForm(), ...(auto ? { auto: true } : {}),
     }));
     state.hooks.checks();
   }
@@ -298,7 +303,24 @@ export async function run(signer = walletSigner(), auto = null) {
   await refreshBalances();
   await quiet?.refresh();
   updateButton();
-  return { stopped: result.stopped, changed: result.cards.filter((c) => c.was || c.fresh) };
+  const earlier = ownChecks().find((c) => c.ticker === thesis.company.ticker && c.figures && c.figures !== figures
+    && c.id !== ownChecks()[0]?.id)?.figures;
+  const turned = worsened(earlier, figures).map((f) => ({ text: `${thesis.company.ticker} ${figureName(f.reason)}`, turned: f.text }));
+  return { stopped: result.stopped, changed: [...result.cards.filter((c) => c.was || c.fresh), ...turned] };
+}
+
+/** The company and form on screen now, to be remembered for watching. Throws when there is nothing to watch. */
+export function currentThesis() {
+  thesisFromForm();
+  return { company: state.company, form: readForm() };
+}
+
+/** Puts a remembered thesis back on screen, so the next run is of exactly that one. */
+export function showThesis({ company, form }) {
+  $("company").value = `${company.n} (${company.t})`;
+  chooseCompany(company);
+  writeForm(form);
+  updateButton();
 }
 
 export function chooseCompany(company) {
@@ -334,7 +356,6 @@ export function initFlow(hooks) {
     if (!silent && purchaseCount(thesisFromForm(), auditCount).first > 3) return $("auto-dialog").showModal();
     run(silent ?? undefined);
   });
-  $("watch").addEventListener("click", () => $("auto-dialog").showModal());
   onAccount(() => {
     state.hooks.purchases();
     state.hooks.checks();

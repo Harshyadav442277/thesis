@@ -15,17 +15,17 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <button type="button" class="lime new-btn" id="new-check" data-app>+ New check</button>
+      <button type="button" class="lime new-btn" id="new-check" data-app>+ New audit</button>
       <nav class="nav" aria-label="Views">
-        <button type="button" data-view="new" data-app>New check</button>
-        <button type="button" data-view="checks" data-app>My checks</button>
+        <button type="button" data-view="new" data-app>New audit</button>
+        <button type="button" data-view="checks" data-app>My audits</button>
         <button type="button" data-view="transactions">Transactions</button>
         <button type="button" data-view="examples">Examples</button>
       </nav>
       <div class="recent" data-app>
         <h2 class="side-h">Recent</h2>
         <ul id="recent" class="recent-list"></ul>
-        <p class="side-muted" id="recent-empty">Your checks appear here.</p>
+        <p class="side-muted" id="recent-empty">Your audits appear here.</p>
       </div>
       <div class="side-foot">
         <button type="button" class="foot-btn" data-open="faq">FAQ</button>
@@ -47,7 +47,7 @@
         <button type="button" class="icon-btn menu-btn" id="menu" aria-label="Menu" aria-controls="side" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <h1 id="view-title">New check</h1>
+        <h1 id="view-title">New audit</h1>
         <div class="wallet" data-app>
           <button type="button" class="lime" id="connect">Connect wallet</button>
           <button type="button" class="addr-chip" id="wallet-chip" aria-haspopup="true" aria-expanded="false" aria-controls="wallet-menu" hidden>
@@ -130,7 +130,7 @@
                 <li id="step-wallet">Connect a wallet such as MetaMask (top right)</li>
                 <li id="step-gas">Get test ETH for gas from a <a href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia" target="_blank" rel="noopener noreferrer">Sepolia faucet</a></li>
                 <li id="step-usdc">Press "Get test USDC" in the wallet menu</li>
-                <li id="step-funds">Press "Add funds" there: $1 covers many checks</li>
+                <li id="step-funds">Write your assumptions, press "Audit now", then "Turn on" and confirm twice</li>
               </ol>
             </div>
           </section>
@@ -168,6 +168,8 @@
         </section>
 
         <section class="view" id="view-examples" aria-labelledby="view-title" hidden>
+          <div class="statuses" id="example-audit"></div>
+          <div id="old-example" hidden>
           <div class="view-head">
             <div>
               <h2 id="example-title">Real purchases</h2>
@@ -175,7 +177,6 @@
             </div>
             <label class="picker" id="picker-wrap"><span class="sr">Example company</span><select id="thesis"></select></label>
           </div>
-          <div class="statuses" id="example-audit"></div>
           <div class="statuses" id="example-cards"></div>
           <div class="summary" id="summary"></div>
           <div class="panel table" id="ex-table" tabindex="0" role="region" aria-label="Recorded purchases">
@@ -189,6 +190,7 @@
               </thead>
               <tbody id="ex-rows"></tbody>
             </table>
+          </div>
           </div>
         </section>
       </main>
@@ -209,20 +211,20 @@
     <div class="dialog-head"><h2 id="h-how">How it works</h2><button type="button" class="close">Close</button></div>
     <ol class="steps">
       <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12v3M16 13.500h2"/></svg>
-        <p>You connect a wallet and add test USDC</p>
-      </li>
-      <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3M12 20h8"/></svg>
-        <p>You pick a company and what should worry you</p>
+        <p>You write why you own a company, one assumption per line</p>
       </li>
       <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17l-3-2-2 2-2-2-2 2-2-2-3 2zM9 9h6M9 13h6"/></svg>
-        <p>You sign, and Thesis buys the answers on Telegraph</p>
+        <p>Thesis buys news, research, figures, filings, price, tone and a fact check on Telegraph</p>
       </li>
       <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg>
-        <p>Fixed rules check them (bad news about a price gets a second opinion)</p>
+        <p>Two bought language models mark each piece for or against; a fixed rule gives the verdict</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12v3M16 13.500h2"/></svg>
+        <p>It repeats on a schedule and tells you what changed</p>
       </li>
     </ol>
     <p class="note source-note"><a href="https://github.com/Harshyadav442277/thesis" target="_blank" rel="noopener noreferrer">Source code</a></p>
@@ -248,16 +250,16 @@
     <details><summary>What do the statuses mean?</summary><p>Holding: still true. Weakening: close to your limit, or a new filing to read. Broken: your limit has been crossed. Unknown: no answer good enough to judge; it is never shown as fine.</p></details>
     <details><summary>What is Telegraph?</summary><p>A network where apps buy answers. A request names an intent (the kind of question, such as a US stock price). A miner answers it, the answer is paid for, and a signed record is left that anyone can look up.</p></details>
     <details><summary>What is a miner?</summary><p>An independent service registered on Telegraph that answers certain intents and is paid per answer. Several miners can serve the same intent.</p></details>
-    <details><summary>Which miner answers Thesis?</summary><p>For the first answer Thesis names the miner itself: Nightshift (stock price), Counterproof (SEC filings), VeriReceipt (market value). For bad news about a price or market value it buys a second answer from a miner chosen by Telegraph's ranking. If the two differ by more than 1%, it says so.</p></details>
-    <details><summary>How do I pay?</summary><p>With your own wallet on the Ethereum Sepolia test network. You add test USDC to a prepaid Telegraph balance from the wallet menu at the top right, then your wallet asks you to sign one message per purchase. A signature only lets Telegraph charge that one purchase, at most $0.01 test USDC, to your prepaid balance. Thesis never asks for or sends your wallet's key. Gas for the deposit needs Sepolia ETH.</p></details>
+    <details><summary>Which miners answer?</summary><p>Thesis names them: Nightshift (price), Counterproof (filings), FinWire (accounts), Tacitum (adverse news), ChainSight (news), TxLens (research and one judge), FactWire (fact check), LangWire (tone) and TelegraphIntent (second judge). Price and filing alerts can also ask for a second opinion on bad news.</p></details>
+    <details><summary>How do I pay?</summary><p>On the Ethereum Sepolia test network. An audit is many small purchases, so you set test money aside once (two wallet confirmations) in a small spending wallet kept by this browser, which then pays without pop-ups. It can spend only what you put in it. An audit of two assumptions costs at most $0.20 test USDC.</p></details>
     <details><summary>How do I know an answer is real?</summary><p>Each purchase has a signal record on Telegraph and a payment receipt. Open them under Transactions.</p></details>
     <details><summary>Is this real money?</summary><p>No. It runs on Telegraph's testnet with test USDC, which has no money value.</p></details>
     <details><summary>Can it overspend?</summary><p>Not with your wallet: nothing is bought without your signature, each one covers a single purchase of at most $0.01 test USDC, and this page refuses to start a run that would take the session past $0.60 test USDC. With automatic checks, the spending wallet can spend only what you put in it, one run never spends more than $0.60 test USDC, and a failed purchase is never retried on its own, apart from a "too many requests" refusal, which costs nothing.</p></details>
     <details><summary>Does an AI decide?</summary><p>For your written assumptions, two language models bought on Telegraph label each piece of evidence for or against; a fixed rule turns those labels into the verdict. Price and filing alerts use fixed comparisons only.</p></details>
     <details><summary>Is this investment advice?</summary><p>No. It flags changes to reasons you chose. A new filing is something to read, not a verdict.</p></details>
     <details><summary>Is the team's own miner involved?</summary><p>The team also runs a Telegraph miner, LiveCert. If it answers, the answer is labelled "related party" and never counts as a second opinion. <span id="related-count"></span></p></details>
-    <details id="faq-auto" data-app><summary>Can it check automatically?</summary>
-      <p>Yes, while this page stays open. Checks can run on a schedule, every 6 or 24 hours, using a small spending wallet that you fund from your own wallet. It can spend only what you put in it, and its key stays in this browser, so clearing browser data loses what is left in it. The page must stay open: close the tab and nothing runs. To check with the page closed, use the command line with your own Telegraph key, or OpenClaw, which runs the same checks on a schedule; see the source code for the steps.</p>
+    <details id="faq-auto" data-app><summary>Can it watch on its own?</summary>
+      <p>Yes, while this page stays open: every 6 or 24 hours it audits each thesis you chose to watch, up to five companies, and sends a browser notification when a verdict changes, new evidence appears against one, or a company figure turns worse. After a reload, connect your wallet and it carries on. With the page closed, nothing runs; use the command line with your own Telegraph key for that.</p>
       <button type="button" class="lime" id="open-auto">Set up automatic checks</button>
     </details>
     <details><summary>Where are my results kept?</summary><p>Only in this browser, per wallet, and so is the spending wallet's key. Nothing is sent to a server except the purchases themselves.</p></details>
@@ -276,6 +278,7 @@
       </label>
     </div>
     <p class="note" id="spender-note" role="status"></p>
+    <ul class="watched" id="watched" aria-label="Theses being watched"></ul>
     <details id="spender" hidden>
       <summary>The money set aside</summary>
       <dl class="balances">

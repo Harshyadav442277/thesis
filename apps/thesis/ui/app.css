@@ -355,3 +355,6 @@ textarea[name="why"] { width: 100%; min-height: 6.5em; resize: vertical; padding
 #watch { width: 100%; }
 #example-audit { margin-bottom: 18px; }
 #example-audit:empty { display: none; }
+.watched { display: grid; gap: 6px; padding: 0; list-style: none; font-size: 0.85rem; }
+.watched li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.watched:empty { display: none; }

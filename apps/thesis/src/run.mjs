@@ -1,7 +1,7 @@
 // One cycle: buy each assumption's evidence, evaluate it, and report what changed.
 import { randomBytes } from "node:crypto";
 import { report as secReport } from "../relay/facts.mjs";
-import { auditClaims } from "./audit.mjs";
+import { auditClaims, figureName, worsened } from "./audit.mjs";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { catalogue } from "./catalogue.mjs";
@@ -105,6 +105,12 @@ async function secondSource(ctx, result) {
   if (receipt) result.evidence.push(evidenceOf(bought.record, receipt, "verify"));
   return bought;
 }
+
+/** The first call's answer, kept for the rest of the run. */
+const once = (read) => {
+  let kept;
+  return () => (kept ??= read());
+};
 
 /** Ends an audit: the key was rejected or a payment is unknown. */
 class Halt extends Error {
@@ -231,6 +237,15 @@ async function cycle(ctx, { dir, file, openclaw }) {
 
   const state = readState(dir, thesis.id);
   const at = new Date(ctx.now).toISOString();
+  const figures = claims.length ? await ctx.reports?.().catch(() => null) : null;
+  const line = (f) => `  - ${figureName(f.reason)}: ${f.text} ${f.source ?? ""}`;
+  const news = !figures ? [] : state.figures
+    ? worsened(state.figures, figures)
+    : figures.filter((f) => f.status === "broken" || f.status === "weakening");
+  const business = news.length
+    ? [`The business, ${state.figures ? "turned worse" : "going the wrong way"} (SEC reports):`, ...news.map(line)]
+    : [];
+  if (figures) state.figures = figures;
   const findings = [];
   for (const result of results) {
     const { entry, finding } = compareWithState(state.assumptions[result.assumption.id], result, at);
@@ -240,7 +255,7 @@ async function cycle(ctx, { dir, file, openclaw }) {
   state.updatedAt = at;
   writeState(dir, state);
 
-  const notes = [];
+  const notes = [...business];
   let exitCode = 0;
   const partial = results.filter((r) => r.audit?.complete === false).length;
   if (partial && !openclaw) notes.push(`${partial} assumption(s) were not judged in full; an earlier full verdict stands.`);
@@ -309,7 +324,7 @@ export async function runThesis(file, options) {
       expectedPayer: cfg.expectedPayer,
       lostReplies: 0,
       // The company's own figures are free public data, so fixture runs leave them out.
-      reports: options.reports ?? (live ? async () => (await secReport(thesis.company.cik)).json.checks ?? null : null),
+      reports: options.reports ?? (live ? once(async () => (await secReport(thesis.company.cik)).json.checks ?? null) : null),
     };
     return await cycle(ctx, { dir, file, openclaw });
   } finally {

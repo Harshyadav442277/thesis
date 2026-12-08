@@ -71,9 +71,9 @@ export function createScheduler({ now = Date.now, intervalMs, balance, costOf, r
   return {
     state: () => ({ ...s }),
     /** `atOnce` makes the first run due now instead of one interval from now. */
-    start(atOnce = false) {
+    start(atOnce = false, dueAt = null) {
       s.active = true;
-      s.nextAt = now() + (atOnce ? 0 : intervalMs);
+      s.nextAt = dueAt ?? now() + (atOnce ? 0 : intervalMs);
     },
     stop() {
       s.active = false;
