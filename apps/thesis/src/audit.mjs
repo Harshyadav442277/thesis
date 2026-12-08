@@ -49,13 +49,28 @@ const shortName = (name) => String(name)
 const FILLER = /^(a|an|the|and|or|of|in|on|to|is|are|be|it|its|will|would|can|keeps?|stays?|remains?|continues?|not|no|any|very|strong|healthy|growing|grows?|low|high|more|than|their|they|company)$/i;
 
 // Companies the news usually calls by another name.
-const ALSO = { GOOG: ["google"], GOOGL: ["google"], META: ["facebook", "instagram", "whatsapp"] };
+const ALSO = {
+  DIS: ["disney"], GOOG: ["google"], GOOGL: ["google"], KO: ["coke"], LLY: ["lilly"], META: ["facebook", "instagram", "whatsapp"],
+  SCHW: ["schwab"],
+};
+const SUFFIX = /^(the|inc|corp|corporation|company|co|com|plc|ltd|holdings|group|class)$/;
+// A first word this ordinary does not identify a company without the next one.
+const ORDINARY = /^(american|general|united|first|international|national|new|public|western|capital|principal|universal|global|standard|best|digital|host|take|jack)$/;
+
+const wordsOf = (text) => String(text).toLowerCase().replace(/['’]s\b/g, "").split(/[^a-z0-9]+/).filter(Boolean);
 
 /** True when a headline names the company, so general news is never counted against it. */
 export function names(company, headline) {
-  const words = String(headline).toLowerCase().split(/[^a-z0-9&]+/);
-  const own = [shortName(company.name).split(" ")[0], company.ticker, ...(ALSO[company.ticker] ?? [])];
-  return own.some((name) => words.includes(name.toLowerCase()));
+  if (company.ticker.length > 2 && String(headline).split(/[^A-Za-z0-9.]+/).includes(company.ticker)) return true;
+  // A name like AT&T is matched as written: split into words it would match ordinary phrases.
+  if (company.name.includes("&") && !company.name.includes(" ")) {
+    return String(headline).toLowerCase().includes(company.name.toLowerCase());
+  }
+  const said = ` ${wordsOf(headline).join(" ")} `;
+  const core = wordsOf(company.name).filter((w) => !SUFFIX.test(w));
+  const need = core.length > 1 && (ORDINARY.test(core[0]) || core[0].length < 3) ? 2 : 1;
+  const phrases = [core.slice(0, need).join(" "), ...(ALSO[company.ticker] ?? [])];
+  return phrases.some((phrase) => phrase && said.includes(` ${phrase} `));
 }
 
 /** A news search query: the company and the words of the assumption that carry its subject. */
@@ -285,7 +300,12 @@ export async function auditClaims({ company, claims, buy, reports, now = Date.no
   const year = new Date(now).getUTCFullYear();
   const today = new Date(now).toISOString().slice(0, 10);
   const limited = atMost(IN_FLIGHT, async (plan, owner) => buy(plan, owner));
-  const get = (step, owner, input) => limited(auditPlan(step, company, input), owner);
+  const missed = new Map();
+  const get = async (step, owner, input) => {
+    const receipt = await limited(auditPlan(step, company, input), owner);
+    if (!receipt) missed.set(owner, new Set([...(missed.get(owner) ?? []), step]));
+    return receipt;
+  };
   const each = async (jobs) => {
     if (parallel) return Promise.all(jobs.map((job) => job()));
     const out = [];
@@ -331,6 +351,9 @@ export async function auditClaims({ company, claims, buy, reports, now = Date.no
     return {
       id: claim.id, text: claim.text, ...decide(judged, votes.map((v) => v.ballot), factcheck),
       factcheck, tone, judges: votes.map((v) => v.judge), looked: judged.length,
+      missing: [...(missed.get("company") ?? []), ...(missed.get(claim.id) ?? [])].filter((s) => !s.startsWith("judge")),
+      // False when a judge missed a part: such a verdict never replaces a full one.
+      complete: parts.length > 0 && votes.every((v) => v.judge.answered === parts.length),
     };
   };
   return each(asked.map((claim) => () => audit(claim)));

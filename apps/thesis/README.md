@@ -16,27 +16,21 @@ Continuous watching: on the page, "Keep watching it" (while the tab stays open);
 `node apps/thesis/bin/thesis.mjs watch <thesis.json> --live` or the OpenClaw job. A thesis file holds assumptions as
 `{ "id": "claim-1", "type": "claim", "text": "Debt stays low" }`.
 
-**State of this build (2026-12-07):** run live on testnet for Apple and Microsoft, including one routed second
-source (Dec 1), and once as a scheduled job inside OpenClaw. Apple was run again on Dec 7 after the node renumbered
-miners: three purchases, three verified signal records. Records: [evidence/](evidence/). What is unproven:
+**State of this build (2026-12-08):** audits of written assumptions run live on testnet from the command line (Apple,
+Tesla). The web audit has run only with a stand-in wallet. Records: [evidence/](evidence/). What is unproven:
 [GAPS.md](GAPS.md).
 
 ## Five questions
 
-- **Who is it for, and how often?** A portfolio manager, analyst or concentrated private investor who holds
-  a position on stated reasons. A thesis runs every 6 hours by default.
-- **What does it improve?** A thesis decays quietly: a price breaks a level, a company files an 8-K, the
-  market cap slips. Checking by hand gets skipped on busy days.
-- **What does it do today?** Three assumption types: `price_floor`, `market_cap_floor` and `no_new_filing`.
-  Each is HOLDING, WEAKENING, BROKEN or UNKNOWN. An adverse price or market-cap finding is checked with
-  one routed (ranked) second source: within 1 % it is confirmed, further apart it is labelled contradicted.
-  The second source never downgrades the finding. It counts only if the node's signal record is verified
-  and names a different, unrelated miner; otherwise the finding is unconfirmed. It records every purchase, enforces spending caps, never
-  buys the same thing twice in a window, and exports the records.
-- **Why adopt it?** Every finding names the purchase behind it. A missing or doubtful answer is UNKNOWN,
-  never fine. The command line uses your own Anjoman account and balance; the hosted page uses your own
-  wallet on Ethereum Sepolia and never sees a key.
-- **How do you try it?** See the quick start. It needs Node 24 and no packages, key or money.
+- **Who is it for, and how often?** A portfolio manager, analyst or concentrated investor who holds a position for
+  stated reasons. Audits repeat daily by default; price and filing alerts can run more often.
+- **What does it improve?** A thesis decays quietly. Thesis keeps looking for what argues against it.
+- **What does it do today?** Audits up to five written assumptions per company, and watches price, market value and
+  8-K filings (`price_floor`, `market_cap_floor`, `no_new_filing`). Every purchase is recorded and capped.
+- **Why adopt it?** Every piece of evidence is listed with its source or signal record. Where nothing settles an
+  assumption it says UNKNOWN.
+- **How do you try it?** Read the recorded audit on the live page, or the quick start below (alerts on made-up data,
+  Node 24, no packages, key or money).
 
 ## Quick start (fixtures, free, offline)
 
@@ -101,6 +95,7 @@ claude mcp add thesis -- node <ABS>/apps/thesis/bin/mcp.mjs
 | Tool | Cost | What it does |
 |---|---|---|
 | `thesis_plan` | free | For an S&P 500 ticker and your reasons: which miners would be asked, the price and the caps |
+| `thesis_reasons` | free | The company's SEC figures against a year earlier, for an S&P 500 ticker |
 | `thesis_rehearse` | free, offline | The rules on made-up Apple data, including the failure cases |
 | `thesis_receipts` | free | Purchases recorded for a company |
 | `thesis_verify` | free | The node's signal record for one purchase |

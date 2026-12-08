@@ -47,6 +47,7 @@ export function auditCard(a) {
     found.factcheck && `Fact check: ${found.factcheck.verdict}${found.factcheck.counted ? "" : " (not counted)"}`,
     found.tone && `Tone of the news: ${found.tone.sentiment}`,
     found.judges?.some((j) => j.answered < j.parts) && "A judge did not answer every part",
+    found.missing?.length && `No answer this time from: ${found.missing.join(", ")}`,
   ].filter(Boolean);
   const records = (found.judges ?? []).flatMap((j) => j.signalHashes.map((signalHash, i) =>
     link(`${j.miner} judgement ${i + 1}`, signalLink({ signalHash })?.href ?? "#")));

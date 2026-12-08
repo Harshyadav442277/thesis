@@ -66,6 +66,13 @@ test("a headline must name the company", () => {
   assert.equal(names(apple, "Why 90% of employees want healthier food in office canteens"), false);
   assert.equal(names(apple, "Apple's staff canteen reopens"), true);
   assert.equal(names({ name: "Alphabet Inc.", ticker: "GOOGL" }, "Google faces a fine"), true);
+  for (const [name, ticker, headline] of [
+    ["Amazon.com, Inc.", "AMZN", "Amazon cuts prices"], ["Walt Disney Company (The)", "DIS", "Disney raises fees"],
+    ["Coca-Cola Company (The)", "KO", "Coca-Cola sales slip"], ["McDonald's", "MCD", "McDonald's adds stores"],
+    ["AT&T", "T", "AT&T raises its dividend"], ["American Express", "AXP", "American Express beats estimates"],
+  ]) assert.equal(names({ name, ticker }, headline), true, name);
+  assert.equal(names({ name: "American Express", ticker: "AXP" }, "American shoppers spend less"), false);
+  assert.equal(names({ name: "AT&T", ticker: "T" }, "A look at T bills"), false);
 });
 
 test("the search names the company and the subject of the assumption", () => {
@@ -128,5 +135,6 @@ test("a figure on another subject is not shown, and background figures can never
   const run = (text) => auditClaims({ company, claims: [{ id: "claim-1", text }], buy, reports, parallel: true });
   assert.equal((await run("Debt stays low"))[0].status, "broken");
   assert.doesNotMatch(sent[0], /Profit/);
+  assert.ok((await run("Debt stays low"))[0].missing.includes("news"));
   assert.equal((await run("Staff love the food"))[0].status, "weakening");
 });

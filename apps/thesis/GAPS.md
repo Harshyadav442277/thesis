@@ -401,3 +401,12 @@ were bought. This closes "no purchase signed by a real browser wallet".
 - **Cost:** about $0.08 to $0.28 per audit; the $2.00 cap per thesis allows roughly 7 to 25 audits.
 - **Security:** an API key the owner pasted into a chat on 1 Dec was printed again into an assistant session on 8 Dec
   while reading that chat. Rotate it. No key is in this repository.
+
+Later the same day, replacing parts of the block above:
+- Second judge changed from miner 6274 (9 of 15, one reversed) to 6183 (14 of 15, none reversed). Judge 1 is 6121,
+  which also supplies the research answers, so on those it judges its own wording; research can never break.
+- A company figure breaks an assumption only on a move of 5% or more. News must name the company.
+- A verdict with a judge's part unanswered no longer replaces a full one or raises an alert.
+- At most two purchases in flight; HTTP 429, which charges nothing, is waited out and asked again.
+- Sentiment is shown and never changes a verdict. Fact check answered "Unverified" each time, so it has not counted.
+- Test spend on 8 Dec was about $2.20 test USDC across fresh state folders, past the app's own $2.00 overall cap.

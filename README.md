@@ -4,8 +4,7 @@ An investment auditor. Write the assumptions behind a position; Thesis keeps buy
 for what argues against each one and alerts you when one may no longer hold. Two bought language models label the
 evidence and a fixed rule decides. Telegraph testnet, test USDC on Ethereum Sepolia.
 
-- New: check why you own a stock against its latest SEC reports, free, on the live page
-- Live page (a snapshot of real testnet purchases): https://thesis-tripwire-next.vercel.app
+- Live page, with a real recorded audit under Examples: https://thesis-tripwire-next.vercel.app
 - Use it from an agent: an [MCP server](apps/thesis/README.md#use-it-from-an-agent-mcp) with free planning and rehearsal tools
 - The app, its quick start, architecture and limits: [apps/thesis/](apps/thesis/README.md)
 - Purchase records from the live runs: [apps/thesis/evidence/](apps/thesis/evidence/)

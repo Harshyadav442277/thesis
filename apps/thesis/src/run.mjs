@@ -157,6 +157,8 @@ async function audit(ctx, claims) {
 /** The new state entry, and a finding when there is something to report. */
 function compareWithState(previous, result, at) {
   const { assumption, status, observed, reason, verification, evidence } = result;
+  // A judge that failed to answer says nothing about the assumption: the last full verdict stands.
+  if (result.audit?.complete === false && previous?.audit?.complete) return { entry: previous, finding: null };
   const changed = previous?.status !== status;
   const reverified = !changed && previous.verification !== verification;
   const seen = previous?.observed?.urls ?? [];
@@ -240,6 +242,8 @@ async function cycle(ctx, { dir, file, openclaw }) {
 
   const notes = [];
   let exitCode = 0;
+  const partial = results.filter((r) => r.audit?.complete === false).length;
+  if (partial && !openclaw) notes.push(`${partial} assumption(s) were not judged in full; an earlier full verdict stands.`);
   if (ctx.lostReplies && !halted) {
     notes.push(`${ctx.lostReplies} audit answer(s) never arrived; each may have cost $0.01 and was left out.`);
   }

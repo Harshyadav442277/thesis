@@ -160,9 +160,10 @@ function updateButton() {
     ? ""
     : `Up to ${n} purchase${n === 1 ? "" : "s"}, at most ${dollars(n * MAX_UUSDC)} test USDC. ${silent
       ? "Paid from the money set aside: no wallet pop-ups."
-      : n > 3 ? `Your wallet would pop up to ${n} times: press "Keep watching it" instead, which asks twice and then never again.`
+      : n > 3 ? 'First it sets test money aside: two wallet confirmations, then no pop-ups.'
         : `Your wallet will pop up ${n} time${n === 1 ? "" : "s"}.`}`;
-  const short = !silent && account.escrow !== null && n && account.escrow < BigInt(n * MAX_UUSDC);
+  // More than a few purchases are paid from money set aside, so the main balance does not matter then.
+  const short = !silent && n <= 3 && account.escrow !== null && n && account.escrow < BigInt(n * MAX_UUSDC);
   run.disabled = !(ready && n) || state.running || Boolean(short);
   if (!state.running) {
     say(!ready ? "Connect your wallet first (top right)." : short ? "Your Telegraph balance is too low: add funds from the wallet menu." : state.done);
@@ -255,9 +256,14 @@ export async function run(signer = walletSigner(), auto = null) {
   };
   const onCard = (card) => {
     // A written assumption is the same one only if its words are the same.
-    const last = previous?.cards?.find((c) => c.id === card.id && (!card.audit || c.text === card.text));
-    if (last?.status && last.status !== card.status) card.was = last.status;
-    if (card.audit && last?.audit) {
+    // Audits are compared with the last full one, and a partly judged audit raises no alert.
+    const last = card.audit
+      ? ownChecks().filter((c) => c.ticker === thesis.company.ticker).flatMap((c) => c.cards)
+        .find((c) => c.text === card.text && c.audit?.complete)
+      : previous?.cards?.find((c) => c.id === card.id);
+    const judged = !card.audit || card.audit.complete;
+    if (judged && last?.status && last.status !== card.status) card.was = last.status;
+    if (judged && card.audit && last?.audit) {
       const seen = new Set(last.audit.against.map((p) => p.text));
       card.fresh = card.audit.against.filter((p) => !seen.has(p.text)).length;
     }
@@ -322,7 +328,12 @@ export function initFlow(hooks) {
   $("reasons").elements.since.max = today();
   $("reasons").addEventListener("input", updateButton);
   $("reasons").addEventListener("submit", (event) => event.preventDefault());
-  $("run").addEventListener("click", () => run(quietSigner() ?? undefined));
+  $("run").addEventListener("click", () => {
+    const silent = quietSigner();
+    // Never a pop-up per purchase for an audit: it offers to set money aside instead.
+    if (!silent && purchaseCount(thesisFromForm(), auditCount).first > 3) return $("auto-dialog").showModal();
+    run(silent ?? undefined);
+  });
   $("watch").addEventListener("click", () => $("auto-dialog").showModal());
   onAccount(() => {
     state.hooks.purchases();
