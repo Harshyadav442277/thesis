@@ -409,4 +409,4 @@ Later the same day, replacing parts of the block above:
 - A verdict with a judge's part unanswered no longer replaces a full one or raises an alert.
 - At most two purchases in flight; HTTP 429, which charges nothing, is waited out and asked again.
 - Sentiment is shown and never changes a verdict. Fact check answered "Unverified" each time, so it has not counted.
-- Test spend on 8 Dec was about $2.20 test USDC across fresh state folders, past the app's own $2.00 overall cap.
+- Test spend on 8 Dec was about $2.50 test USDC across fresh state folders, past the app's own $2.00 overall cap.
