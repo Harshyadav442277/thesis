@@ -1,0 +1,23 @@
+{
+  "openclaw": "2026.11.13",
+  "jobName": "thesis-aapl-unattended",
+  "jobId": "18f4f012-4c39-43e8-9175-f9f59655128e",
+  "schedule": {
+    "kind": "at",
+    "at": "2026-12-08T01:45:34Z"
+  },
+  "createdAt": "2026-12-08T01:43:04Z",
+  "trigger": "the scheduler; no manual run command was issued",
+  "command": [
+    "node",
+    "<wrapper that puts the saved API key in the environment>",
+    "run",
+    "<repo>/apps/thesis/theses/aapl.openclaw.json",
+    "--live",
+    "--openclaw"
+  ],
+  "finishedAt": "2026-12-08T01:46:04.067Z",
+  "status": "ok",
+  "completionStatus": "succeeded",
+  "output": "THESIS Apple — 1 change [Telegraph testnet, test USDC]\n• Market cap stays above $4.5T: HOLDING → UNKNOWN\n  no usable answer (no market_cap_usd). Sources: VeriReceipt Deterministic Oracle #6220 sig 0xa64d…\nCounted against caps: this run $0.03 · thesis $0.09 of $2.00 · receipts: thesis receipts apps/thesis/theses/aapl.openclaw.json --live\nexit 0"
+}

@@ -29,3 +29,12 @@ Requirements:
 
 Limits: the job was a command payload, so no language model took an agent turn; no chat channel was connected, so
 nothing was delivered to a user; it was triggered once by hand, and no second scheduled firing was observed.
+
+## 2026-12-08: a run nobody triggered
+
+A one-shot job was created at 01:43:04 UTC to fire at 01:45:34 UTC, and no `automations run` command was issued.
+The scheduler started it, it made three purchases (three verified paths: #6228, #5283, #6220) and finished `ok`:
+[unattended-run-2026-12-08.json](unattended-run-2026-12-08.json); purchases in
+[../aapl-openclaw/receipts.md](../aapl-openclaw/receipts.md). It reported one change, market value HOLDING to UNKNOWN:
+the miner returned no figure because its own price source was rate-limiting it. Same limits as above otherwise: a
+command payload, no agent turn, no chat channel, and one firing.

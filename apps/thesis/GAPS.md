@@ -340,3 +340,12 @@ API-key route.
   wallet; no real phone, Safari or Firefox.
 - **Limit:** the starting point of a per cent rule lives in this browser, per wallet. Clearing data resets it.
 - **Limit:** per cent rules exist only on the web page, not in thesis files, the command line or MCP.
+
+## 2026-12-08 01:46 UTC: unattended scheduled run; one UNKNOWN from the market value miner
+
+- A one-shot OpenClaw job fired on its own schedule and bought three answers ([evidence/openclaw](evidence/openclaw/README.md)).
+  Closes "no unattended firing observed" for one firing; a repeating schedule has still not been watched.
+- #6220 returned `market_cap_usd: null` ("price source rate limit cooldown", the miner's own words on a free request
+  just after). Thesis reported UNKNOWN, as designed.
+- **OPEN:** each question has one first-choice miner. When it cannot answer, the status is UNKNOWN and no other miner
+  is asked. A fallback would cost another purchase and was not built.
