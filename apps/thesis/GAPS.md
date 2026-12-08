@@ -378,3 +378,5 @@ were bought. This closes "no purchase signed by a real browser wallet".
   and foreign filers may show UNKNOWN. No products, management, competition, news or sentiment.
 - **Limit:** the sentence is matched on a few words only; it is not understood.
 - **Limit:** the free check is not part of scheduled runs and raises no notification.
+- **Removed from the web form:** the market value alert. Market value is price times share count, so it repeated the
+  price alert. The command line and MCP still accept it.

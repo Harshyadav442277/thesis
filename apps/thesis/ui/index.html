@@ -106,16 +106,6 @@
                   <input name="price" inputmode="decimal" value="10" placeholder="optional" aria-label="Share price amount">
                 </div>
               </div>
-              <div class="rule">
-                <span>Warn me if the company's market value</span>
-                <div class="rule-row">
-                  <select name="mcapMode" aria-label="How to watch the market value">
-                    <option value="pct">drops by (%)</option>
-                    <option value="usd">goes below ($ billion)</option>
-                  </select>
-                  <input name="marketCapBillions" inputmode="decimal" placeholder="optional" aria-label="Market value amount">
-                </div>
-              </div>
               <p class="hint">A % drop is measured from your first check of this company.</p>
               <label class="since"><span><input type="checkbox" name="watchFilings" checked> Warn me about new company filings (SEC 8-K) from</span> <input name="since" type="date"></label>
               <p class="muted" id="reasons-note">Add at least one alert.</p>

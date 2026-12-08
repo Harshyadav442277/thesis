@@ -28,8 +28,8 @@ const quietSigner = () => {
   }
 };
 export const refreshForm = () => updateButton();
-const FIELDS = ["why", "priceMode", "price", "mcapMode", "marketCapBillions", "since"];
-const defaults = () => ({ why: "", priceMode: "pct", price: "10", mcapMode: "pct", marketCapBillions: "", since: today(), watchFilings: true });
+const FIELDS = ["why", "priceMode", "price", "since"];
+const defaults = () => ({ why: "", priceMode: "pct", price: "10", since: today(), watchFilings: true });
 
 function readForm() {
   const { elements } = $("reasons");
@@ -101,7 +101,6 @@ function thesisFromForm() {
   const thesis = buildThesis({
     name: state.company.n, ticker: state.company.t, cik: state.company.c,
     [form.priceMode === "usd" ? "price" : "priceDrop"]: form.price,
-    [form.mcapMode === "usd" ? "marketCapBillions" : "marketCapDrop"]: form.marketCapBillions,
     since: watch ? form.since : "",
   });
   return withBases(thesis, ownChecks());
@@ -153,7 +152,7 @@ function updateButton() {
       return 0;
     }
   })();
-  if (n) problem("Each reason is one purchase. Bad news about a price or market value adds one second opinion.");
+  if (n) problem("Each reason is one purchase. Bad news about the price adds one second opinion.");
   const ready = account.address && account.chainOk;
   showSteps();
   const silent = n && ready ? quietSigner() : null;
@@ -294,7 +293,7 @@ export function chooseCompany(company) {
   const note = $("chosen");
   note.hidden = !company;
   if (company) {
-    note.textContent = company.c ? `${company.n} (${company.t}), SEC CIK ${company.c}` : `${company.t}: price and market value only`;
+    note.textContent = company.c ? `${company.n} (${company.t}), SEC CIK ${company.c}` : `${company.t}: price only`;
   }
   // A company checked before gets its own reasons back, so the starting date does not move.
   const saved = company && account.address ? lastFor(ownChecks(), company.t)?.form : null;

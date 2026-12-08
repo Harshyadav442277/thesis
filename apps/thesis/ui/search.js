@@ -35,7 +35,7 @@ export async function initSearch(choose) {
     const looksLikeTicker = found.length === 0 ? /^[A-Za-z.]{1,6}$/.test(typed) : /^[A-Z.]{1,6}$/.test(typed);
     if (looksLikeTicker && !found.some((c) => c.t.toLowerCase() === typed.toLowerCase())) {
       const symbol = typed.toUpperCase();
-      options.push([`Use ticker ${symbol} (price and market value only)`, { t: symbol, n: symbol, c: "" }]);
+      options.push([`Use ticker ${symbol} (price only)`, { t: symbol, n: symbol, c: "" }]);
     }
     list.replaceChildren(...options.map(([label, company]) => {
       const button = el("button", { type: "button", role: "option", text: label });
