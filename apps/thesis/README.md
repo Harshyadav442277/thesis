@@ -17,6 +17,13 @@ miners: three purchases, three verified signal records. Records: [evidence/](evi
 price or market value that should worry you, in per cent from your first check or as a dollar level; and whether new
 8-K filings matter. A per cent rule's first check records the starting point and can only come out HOLDING or UNKNOWN.
 
+**Check why you own it (free, no wallet).** Say your reason ("sales keep growing and debt stays low"). Thesis compares
+the company's latest 10-K or 10-Q with a year earlier and shows the evidence against it, with a link to the filing,
+plus anything else going the wrong way. Six checks: sales, profit, profit per sale, cash from the business, long-term
+debt and share count. These figures come straight from the SEC's public data, **not through Telegraph**, and carry no
+Telegraph receipt: the miners tried for company figures on 8 Dec returned none, or judged on years-old ones. Agents
+get the same through the MCP tool `thesis_reasons`.
+
 ## Five questions
 
 - **Who is it for, and how often?** A portfolio manager, analyst or concentrated private investor who holds

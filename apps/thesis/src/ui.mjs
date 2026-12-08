@@ -24,6 +24,7 @@ const STATIC = new Map(
     ["/views.js", "views.js", "text/javascript; charset=utf-8"],
     ["/wallet.js", "wallet.js", "text/javascript; charset=utf-8"],
     ["/flow.js", "flow.js", "text/javascript; charset=utf-8"],
+    ["/reasons.js", "reasons.js", "text/javascript; charset=utf-8"],
     ["/check.js", "check.js", "text/javascript; charset=utf-8"],
     ["/pay.js", "pay.js", "text/javascript; charset=utf-8"],
     ["/signers.js", "signers.js", "text/javascript; charset=utf-8"],

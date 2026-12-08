@@ -82,9 +82,20 @@
               </label>
               <ul id="matches" class="matches" role="listbox" hidden></ul>
               <p class="chosen" id="chosen" hidden></p>
-              <label class="wide">Why do you own it? (optional, stays in this browser)
-                <input name="why" maxlength="200" placeholder="e.g. services revenue keeps growing">
+              <label class="wide">Why do you own it?
+                <input name="why" maxlength="200" placeholder="e.g. sales keep growing and debt stays low">
               </label>
+              <div class="picks" role="group" aria-label="Reasons that can be checked">
+                <label><input type="checkbox" name="reason" value="sales"> Sales keep growing</label>
+                <label><input type="checkbox" name="reason" value="profit"> Profit keeps growing</label>
+                <label><input type="checkbox" name="reason" value="margin"> Profit per sale holds up</label>
+                <label><input type="checkbox" name="reason" value="cash"> It brings in cash</label>
+                <label><input type="checkbox" name="reason" value="debt"> Debt is not piling up</label>
+                <label><input type="checkbox" name="reason" value="buyback"> It buys back shares</label>
+              </div>
+              <button type="button" class="lime big" id="check-reasons" disabled>Check my reasons</button>
+              <p class="hint" id="reason-note">Pick a company first.</p>
+              <h3 class="alerts-h">Price and filing alerts (bought on Telegraph, needs a wallet)</h3>
               <div class="rule">
                 <span>Warn me if the share price</span>
                 <div class="rule-row">
@@ -107,7 +118,7 @@
               </div>
               <p class="hint">A % drop is measured from your first check of this company.</p>
               <label class="since"><span><input type="checkbox" name="watchFilings" checked> Warn me about new company filings (SEC 8-K) from</span> <input name="since" type="date"></label>
-              <p class="muted" id="reasons-note">Add at least one reason.</p>
+              <p class="muted" id="reasons-note">Add at least one alert.</p>
             </form>
             <div class="run spending">
               <button type="button" class="lime big" id="run" disabled>Check now</button>
@@ -123,13 +134,15 @@
               <span class="muted" id="updated"></span>
             </div>
             <p class="why-line" id="why-line" hidden></p>
+            <div class="statuses reason-results" id="reason-results" aria-live="polite" hidden></div>
             <div class="statuses" id="assumptions"></div>
             <div class="auto-offer" id="auto-offer" hidden>
               <button type="button" class="lime" id="results-auto">Check this automatically</button>
               <span class="muted">Every 6 or 24 hours, while this page stays open.</span>
             </div>
             <div class="empty-state" id="results-empty">
-              <p class="empty-title">Thesis watches the reasons you own a stock and tells you when one stops being true.</p>
+              <p class="empty-title">Say why you own a stock. Thesis looks for evidence against it.</p>
+              <p>Pick a company, write your reason and press "Check my reasons". Free, no wallet.</p>
               <button type="button" class="lime big" data-view="examples">See a real result, no wallet needed</button>
               <p class="muted">To run your own check on the Sepolia test network (free test money):</p>
               <ol class="setup">
@@ -247,7 +260,8 @@
 
   <dialog id="faq" aria-labelledby="h-faq">
     <div class="dialog-head"><h2 id="h-faq">FAQ</h2><button type="button" class="close">Close</button></div>
-    <details><summary>What does Thesis do?</summary><p>You write down why you own a stock as a few checkable reasons, for example "the price stays above $300". Thesis buys fresh answers about each one, applies fixed rules, and shows which reasons still hold.</p></details>
+    <details><summary>What does Thesis do?</summary><p>You say why you own a stock, for example "sales keep growing and debt stays low". Thesis compares the company's latest SEC reports with a year earlier and shows the evidence against your reasons, with a link to the filing. That part is free. Separately it can watch the share price and new filings with answers bought on Telegraph.</p></details>
+    <details><summary>Which reasons can it check?</summary><p>Sales, profit, profit per sale, cash from the business, long-term debt and share count, from US companies' 10-K and 10-Q reports. It cannot judge products, management, competition or news, and says so. It reads your sentence for those words only.</p></details>
     <details><summary>What do the statuses mean?</summary><p>Holding: still true. Weakening: close to your limit, or a new filing to read. Broken: your limit has been crossed. Unknown: no answer good enough to judge; it is never shown as fine.</p></details>
     <details><summary>What is Telegraph?</summary><p>A network where apps buy answers. A request names an intent (the kind of question, such as a US stock price). A miner answers it, the answer is paid for, and a signed record is left that anyone can look up.</p></details>
     <details><summary>What is a miner?</summary><p>An independent service registered on Telegraph that answers certain intents and is paid per answer. Several miners can serve the same intent.</p></details>

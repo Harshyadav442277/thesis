@@ -2,6 +2,7 @@
 // It can spend only when the person who configured the server set THESIS_MCP_LIVE=1.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { reasonsIn, report } from "../relay/facts.mjs";
 import { buildThesis } from "../ui/thesis-builder.js";
 import { runCheck } from "./check.mjs";
 import { runReceipts, runVerify } from "./commands.mjs";
@@ -29,6 +30,16 @@ const object = (properties, required = []) => ({ type: "object", properties, req
 const FREE = { readOnlyHint: true, destructiveHint: false };
 
 export const TOOLS = [
+  {
+    name: "thesis_reasons",
+    description: "Free. Check why someone owns a stock against the company's latest SEC reports: sales, profit, profit per sale, cash, debt and share count, each compared with a year earlier and linked to the filing. Pass the owner's own sentence as `why`. It cannot judge products, management or news. Not bought through Telegraph.",
+    inputSchema: {
+      type: "object",
+      properties: { ticker: { type: "string", description: "S&P 500 ticker" }, why: { type: "string", description: "Why they own it, in their words" } },
+      required: ["ticker"], additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+  },
   {
     name: "thesis_plan",
     description: "Free. Show what checking these reasons would buy on Telegraph (testnet): which miners, the price and the spending caps. Give at least one reason.",
@@ -59,6 +70,25 @@ export const TOOLS = [
 
 const companies = () => JSON.parse(readFileSync(path.join(APP_DIR, "ui", "companies.json"), "utf8"));
 
+/** The SEC-report check as text. Evidence against reasons not mentioned is listed too. */
+export async function reasonText(args, send = fetch) {
+  const ticker = String(args.ticker ?? "").trim().toUpperCase();
+  const company = companies().find((entry) => entry.t === ticker);
+  if (!company) throw new Error(`${ticker || "(no ticker)"} is not in the S&P 500 company list.`);
+  const out = await report(company.c, send);
+  if (out.code !== 200) throw new Error(out.json.error);
+  const mine = reasonsIn(args.why);
+  const line = (c) => `${c.status.toUpperCase()} | ${c.label}: ${c.text}${c.source ? ` | ${c.source}` : ""}`;
+  const picked = out.json.checks.filter((c) => !mine.length || mine.includes(c.reason));
+  const others = out.json.checks.filter((c) => mine.length && !mine.includes(c.reason) && /broken|weakening/.test(c.status));
+  return [
+    `${out.json.company}, from its own SEC reports (free, not bought through Telegraph).`,
+    ...(args.why && !mine.length ? ["The sentence given names nothing the reports can answer, so it was not checked."] : []),
+    ...picked.map(line),
+    ...(others.length ? ["Also going the wrong way:", ...others.map(line)] : []),
+  ].join("\n");
+}
+
 /** Writes the thesis the arguments describe and returns its path. Throws with a message the agent can act on. */
 export function thesisFile(args, now = Date.now()) {
   const ticker = String(args.ticker ?? "").trim().toUpperCase();
@@ -86,6 +116,7 @@ async function collected(command) {
 const storedThesis = (ticker) => thesisFile({ ticker, price_above: 1 });
 
 export async function callTool(name, args = {}, { env = process.env, run = runThesis } = {}) {
+  if (name === "thesis_reasons") return { text: await reasonText(args), isError: false };
   if (name === "thesis_plan") {
     const file = thesisFile(args);
     return collected((log) => runCheck(file, { cfg: config({ env }), log }));

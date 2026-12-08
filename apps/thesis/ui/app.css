@@ -338,3 +338,10 @@ code { font: 0.8rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; user
 
 .auto-state { margin-bottom: 8px; font-size: 1.05rem; font-weight: 800; }
 button:disabled { opacity: 0.5; }
+
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; font-size: 0.85rem; }
+.alerts-h { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.reason-results { margin-bottom: 14px; }
+.reason-results[hidden] { display: none; }
+.form .picks, .form #check-reasons, .form #reason-note, .form .alerts-h { grid-column: 1 / -1; }
+.form .picks label { display: flex; flex-direction: row; align-items: center; gap: 7px; font-weight: 500; }

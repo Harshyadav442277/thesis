@@ -366,3 +366,15 @@ were bought. This closes "no purchase signed by a real browser wallet".
 - **OPEN:** the market value miner failed for Alphabet (HTTP 404 from its own source), shown as UNKNOWN.
 - **Not added:** company news. Three off-network tries returned a 2011 article, nothing, and share-trade filler.
 - **Limit:** "why I own it" is a note shown back to you. Nothing checks it.
+
+## 2026-12-08 ~07:00 UTC: checking the reason itself
+
+- **Added:** the six SEC-report checks (relay/facts.mjs). Run live for Alphabet and Tesla; locally for Apple, Intel,
+  Nike and Microsoft. Seven unit tests.
+- **Why not bought on Telegraph:** four paid test asks about Apple's revenue. VeriReceipt answered with no figure; one
+  fact check said Unverified; the routed fact check said False using fiscal 2023 figures; the routed financial-data ask
+  was refused unpaid (price above balance). Three answered, $0.03 test USDC.
+- **Limit:** fixed thresholds, one period against a year earlier. A one-off item can read as BROKEN. Banks, insurers
+  and foreign filers may show UNKNOWN. No products, management, competition, news or sentiment.
+- **Limit:** the sentence is matched on a few words only; it is not understood.
+- **Limit:** the free check is not part of scheduled runs and raises no notification.
