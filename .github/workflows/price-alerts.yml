@@ -46,12 +46,12 @@ jobs:
           node-version: 24
       - uses: actions/cache/restore@v6
         with:
-          path: .pulse
-          key: pulse-${{ github.run_id }}
+          path: .pulse/pulse.json
+          key: pulse-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: pulse-
       - run: node apps/thesis/bin/thesis.mjs pulse --live --send ${{ inputs.test_email && '--test-email' || '' }}
       - uses: actions/cache/save@v6
         if: always()
         with:
-          path: .pulse
-          key: pulse-${{ github.run_id }}
+          path: .pulse/pulse.json
+          key: pulse-${{ github.run_id }}-${{ github.run_attempt }}

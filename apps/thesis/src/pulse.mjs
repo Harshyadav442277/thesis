@@ -23,9 +23,12 @@ export function movement(samples, price, now, rule = RULE) {
   const low = against.reduce((a, b) => (b.price < a.price ? b : a));
   const fall = ((price - high.price) / high.price) * 100;
   const rise = ((price - low.price) / low.price) * 100;
-  if (fall <= -rule.pct) return { direction: "down", pct: fall, from: high, to: { at: now, price } };
-  if (rise >= rule.pct) return { direction: "up", pct: rise, from: low, to: { at: now, price } };
-  return null;
+  const moves = [
+    ...(fall <= -rule.pct ? [{ direction: "down", pct: fall, from: high, to: { at: now, price } }] : []),
+    ...(rise >= rule.pct ? [{ direction: "up", pct: rise, from: low, to: { at: now, price } }] : []),
+  ];
+  // After a sharp swing both can be true: the one measured from the later price is what is happening now.
+  return moves.sort((a, b) => b.from.at - a.from.at)[0] ?? null;
 }
 
 const clock = (at) => `${new Date(at).toISOString().slice(0, 16).replace("T", " ")} UTC`;
@@ -95,6 +98,9 @@ export async function runPulse(ctx) {
   let failed = 0;
   let unsent = 0;
   let alerts = 0;
+  // Shown even in a public log: zero on every run would mean the history is not being kept.
+  const earlier = Object.values(state.samples).reduce((sum, list) => sum + list.length, 0);
+  log(`${earlier} earlier reading(s) to compare with`);
   const ask = async (ticker) => {
     const out = await read(payer, ticker, relatedParty);
     if (out.price !== null) bought += 1;

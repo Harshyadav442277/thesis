@@ -25,6 +25,11 @@ test("a fall is measured from the high of the hour, not only from its start", ()
   assert.equal(move.from.price, 102);
 });
 
+test("after a sharp swing the newer move is the one reported", () => {
+  assert.equal(movement([at(50, 100), at(30, 93)], 97, T).direction, "up");
+  assert.equal(movement([at(50, 93), at(30, 100)], 97, T).direction, "down");
+});
+
 test("after a gap the last stored price is the comparison, and older ones inside it are not", () => {
   assert.equal(movement([at(2000, 50), at(1000, 100)], 94, T).from.price, 100);
   assert.equal(movement([at(2000, 50), at(30, 100)], 101, T), null);
@@ -108,6 +113,7 @@ test("the mailer asks Resend once and never reports the address", async () => {
   };
   const out = await sendEmail({ apiKey: "k", from: "a@resend.dev", to: "me@example.com" }, { subject: "s", text: "t", id: "i" }, send);
   assert.equal(call.url, "https://api.resend.com/emails");
+  assert.match(JSON.parse(call.init.body).html, /^<pre/);
   assert.equal(call.init.headers["Idempotency-Key"], "i");
   assert.deepEqual(out, { ok: false, why: "HTTP 403 validation_error" });
 });
