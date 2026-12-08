@@ -15,6 +15,19 @@ const lib = { errorText, normalise, readSignal, evaluate, planFor, compare, unbo
 const MAX_KEPT = 200;
 const state = { company: null, running: false, spent: 0, hooks: null, done: "", restored: false };
 const today = () => new Date().toISOString().slice(0, 10);
+let quiet = null;
+/** `{signerFor(cost), refresh()}` from the automatic checks: a signer that needs no wallet pop-up, or null. */
+export function setQuietPayer(payer) {
+  quiet = payer;
+}
+const quietSigner = () => {
+  try {
+    return quiet?.signerFor(worstCost()) ?? null;
+  } catch {
+    return null;
+  }
+};
+export const refreshForm = () => updateButton();
 const FIELDS = ["why", "priceMode", "price", "mcapMode", "marketCapBillions", "since"];
 const defaults = () => ({ why: "", priceMode: "pct", price: "10", mcapMode: "pct", marketCapBillions: "", since: today(), watchFilings: true });
 
@@ -143,10 +156,13 @@ function updateButton() {
   if (n) problem("Each reason is one purchase. Bad news about a price or market value adds one second opinion.");
   const ready = account.address && account.chainOk;
   showSteps();
-  $("cost-line").textContent = n
-    ? `${n} purchase${n === 1 ? "" : "s"}, up to ${dollars(n * MAX_UUSDC)} test USDC. Your wallet asks you to sign ${n} message${n === 1 ? "" : "s"}.`
-    : "";
-  const short = account.escrow !== null && n && account.escrow < BigInt(n * MAX_UUSDC);
+  const silent = n && ready ? quietSigner() : null;
+  $("cost-line").textContent = !n
+    ? ""
+    : `${n} purchase${n === 1 ? "" : "s"}, up to ${dollars(n * MAX_UUSDC)} test USDC. ${silent
+      ? "Paid from the money set aside: no wallet pop-ups."
+      : `Your wallet will pop up ${n} time${n === 1 ? "" : "s"}.`}`;
+  const short = !silent && account.escrow !== null && n && account.escrow < BigInt(n * MAX_UUSDC);
   run.disabled = !(ready && n) || state.running || Boolean(short);
   if (!state.running) {
     say(!ready ? "Connect your wallet first (top right)." : short ? "Your Telegraph balance is too low: add funds from the wallet menu." : state.done);
@@ -208,11 +224,13 @@ export async function run(signer = walletSigner(), auto = null) {
   const own = (record, assumptionId) => ({
     ...record, company: thesis.company.name, assumptionId, ...(auto ? { auto: true, fundingTx: auto.fundingTx ?? null } : {}),
   });
+  let asked = 0;
   const purchase = async (plan, assumption) => {
+    asked += 1;
     current = assumption;
     if (auto?.stopped()) throw new Stop("Stopped by you.");
     if (auto && runSpent + MAX_UUSDC > RUN_CAP_UUSDC) throw new Stop(`This run reached its ${dollars(RUN_CAP_UUSDC)} limit.`);
-    say(auto ? `Auto-check: ${assumption.text}` : `Waiting for your wallet: ${assumption.text}`);
+    say(auto || signer.quiet ? `Buying: ${assumption.text}` : `Wallet pop-up ${asked}, confirm it: ${assumption.text}`);
     let out;
     try {
       out = await buy({
@@ -266,6 +284,7 @@ export async function run(signer = walletSigner(), auto = null) {
   play("payment");
   updateButton();
   await refreshBalances();
+  await quiet?.refresh();
   updateButton();
   return { stopped: result.stopped, changed: result.cards.filter((c) => c.was) };
 }
@@ -297,7 +316,7 @@ export function initFlow(hooks) {
   $("reasons").elements.since.max = today();
   $("reasons").addEventListener("input", updateButton);
   $("reasons").addEventListener("submit", (event) => event.preventDefault());
-  $("run").addEventListener("click", () => run());
+  $("run").addEventListener("click", () => run(quietSigner() ?? undefined));
   onAccount(() => {
     state.hooks.purchases();
     state.hooks.checks();

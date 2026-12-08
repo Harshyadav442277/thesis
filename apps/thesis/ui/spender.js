@@ -2,7 +2,7 @@
 // signs the same checks without a pop-up while this page stays open. The key is shown only when "Back up key"
 // is pressed, and is never logged or sent anywhere.
 import { createScheduler, escrowOf, INTERVAL_MS } from "/auto.js";
-import { run, worstCost } from "/flow.js";
+import { refreshForm, run, setQuietPayer, worstCost } from "/flow.js";
 import { data, dollars, DIAMOND, toFundingUnits, USDC } from "/pay.js";
 import { spendingSigner } from "/signers.js";
 import { addressOf, newPrivateKey } from "/vendor/signer.js";
@@ -11,7 +11,8 @@ import { account, onAccount, refreshBalances, transact } from "/wallet.js";
 
 const TICK_MS = 20_000;
 const SHOW_KEY_MS = 60_000;
-const ui = { escrow: null, funding: false, scheduler: null, ticker: null, hide: null, stop: false, owner: null };
+const ui = { escrow: null, funding: false, busy: false, scheduler: null, ticker: null, hide: null, stop: false, owner: null };
+const FRESH_MS = 10 * 60_000;
 
 const storeKey = () => `thesis-spender:${account.address}`;
 const KEY = /^0x[0-9a-f]{64}$/;
@@ -48,10 +49,11 @@ const active = () => Boolean(ui.scheduler?.state().active);
 
 function statusText() {
   const s = ui.scheduler?.state();
-  if (!active()) return s?.last.startsWith("Stopped") ? s.last : "Auto-check is off.";
-  if (s.running) return "Auto-check is running now.";
-  const last = s.lastAt ? `${when(new Date(s.lastAt).toISOString())}: ${s.last}` : "none yet.";
-  return `Last auto-check ${last} Next at ${new Date(s.nextAt).toLocaleTimeString([], { timeStyle: "short" })}.`;
+  if (!active()) return s?.last.startsWith("Stopped") ? s.last : "Off.";
+  if (s.running) return "On. Checking now, no pop-ups.";
+  const clock = (at) => new Date(at).toLocaleTimeString([], { timeStyle: "short" });
+  const last = s.lastAt ? ` ${s.last === "Checked." ? "Checked" : s.last} at ${clock(s.lastAt)}.` : "";
+  return `On.${last} Next at ${clock(s.nextAt)}.`;
 }
 
 function render() {
@@ -59,14 +61,14 @@ function render() {
   const record = there ? load() : null;
   const address = record ? addressOf(record.key) : null;
   $("auto-gate").hidden = there;
-  $("spender-none").hidden = !(there && !record);
   $("spender").hidden = !record;
   if (address) $("spender-addr").replaceChildren(link(short(address), `${ETHERSCAN}/address/${address}`, address));
   $("spender-escrow").textContent = ui.escrow === null ? "unavailable" : `${dollars(ui.escrow)} test USDC`;
-  $("spender-fund").disabled = ui.funding || !account.chainOk;
-  $("spender-remove").disabled = ui.funding;
-  $("auto").checked = active();
-  $("auto-stop").hidden = !active();
+  $("spender-fund").disabled = ui.funding || ui.busy || !account.chainOk;
+  $("spender-remove").disabled = ui.funding || ui.busy;
+  $("auto-toggle").textContent = ui.busy ? "Working…" : active() ? "Turn off" : "Turn on";
+  $("auto-toggle").disabled = ui.busy || !there;
+  $("auto-toggle").dataset.on = active() ? "1" : "";
   $("auto-status").textContent = statusText();
 }
 
@@ -74,17 +76,15 @@ async function refreshEscrow() {
   const record = account.address ? load() : null;
   ui.escrow = record ? await escrowOf(addressOf(record.key)) : null;
   render();
+  refreshForm();
 }
 
 function create() {
   const key = newPrivateKey();
   if (!save({ key, fundingTx: null })) {
-    return note("This browser would not keep the key, so no wallet was made. Allow site storage and try again.");
+    throw new Error("This browser would not keep the key. Allow site storage and try again.");
   }
   ui.escrow = null;
-  note("Spending wallet created. Back up its key, then fund it.");
-  render();
-  refreshEscrow();
 }
 
 function hideKey() {
@@ -130,7 +130,7 @@ async function fund() {
   render();
   try {
     const record = load();
-    if (!record) throw new Error("Create a spending wallet first.");
+    if (!record) throw new Error("Press Turn on first.");
     if (!(account.address && account.chainOk)) throw new Error("Connect your wallet on Ethereum Sepolia first.");
     const units = toFundingUnits($("spender-amount").value);
     if (account.wallet !== null && account.wallet < units) throw new Error("Not enough test USDC in your wallet: press Get test USDC in the wallet menu.");
@@ -140,14 +140,59 @@ async function fund() {
     note(`Now confirm putting ${dollars(units)} test USDC into the spending wallet ${short(to)} (2 of 2).`);
     const hash = await transact(DIAMOND, data.depositUSDCFor(to, units), noteNodes);
     const current = load();
-    if (current && addressOf(current.key) === to) save({ ...current, fundingTx: hash });
+    if (current && addressOf(current.key) === to) save({ ...current, fundingTx: hash, fundedAt: Date.now() });
     await Promise.all([refreshBalances(), refreshEscrow()]);
-    noteNodes([el("span", { text: "Funded. " }), link("Funding transaction", `${ETHERSCAN}/tx/${hash}`, hash)]);
+    noteNodes([el("span", { text: "Added. " }), link("Funding transaction", `${ETHERSCAN}/tx/${hash}`, hash)]);
+    return true;
   } catch (err) {
     note(plain(err));
+    return false;
+  } finally {
+    ui.funding = false;
+    render();
   }
-  ui.funding = false;
+}
+
+/** Telegraph can take a moment to show a deposit. */
+async function waitFor(cost) {
+  for (let i = 0; i < 20; i += 1) {
+    await refreshEscrow();
+    if (ui.escrow !== null && ui.escrow >= BigInt(cost)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  return false;
+}
+
+/** Everything the button needs: make the key, add money if it is short, switch on and run the first check. */
+async function turnOn() {
+  if (ui.busy) return;
+  if (!(account.address && account.chainOk)) return note("Connect your wallet on Ethereum Sepolia first.");
+  let cost;
+  try {
+    cost = worstCost();
+  } catch (err) {
+    return note(`${err.message} Pick a company on New check first.`);
+  }
+  ui.busy = true;
   render();
+  try {
+    if (!load()) create();
+    await refreshEscrow();
+    if (ui.escrow === null) throw new Error("The balance could not be read. Try again.");
+    if (ui.escrow < BigInt(cost)) {
+      // A deposit sent minutes ago is waited for, never sent twice.
+      const justSent = Date.now() - (load().fundedAt ?? 0) < FRESH_MS;
+      if (!justSent && !(await fund())) return;
+      note("Waiting for Telegraph to show the money…");
+      if (!(await waitFor(cost))) throw new Error("The money has not shown up yet. Wait a minute and press Turn on again.");
+    }
+    await begin();
+  } catch (err) {
+    note(plain(err));
+  } finally {
+    ui.busy = false;
+    render();
+  }
 }
 
 function notify(changed) {
@@ -181,19 +226,8 @@ async function tick() {
 }
 
 async function begin() {
-  const record = load();
-  if (!record) {
-    $("auto").checked = false;
-    return note("Create and fund a spending wallet first.");
-  }
-  try {
-    worstCost();
-  } catch (err) {
-    $("auto").checked = false;
-    return note(`${err.message} Pick a company and add a reason on New check first.`);
-  }
   if ("Notification" in window && Notification.permission === "default") {
-    await Notification.requestPermission().catch(() => {});
+    Notification.requestPermission().catch(() => {});
   }
   halt();
   ui.stop = false;
@@ -210,25 +244,36 @@ async function begin() {
       return out;
     },
   });
-  ui.scheduler.start();
+  ui.scheduler.start(true);
   ui.ticker = setInterval(tick, TICK_MS);
-  note("Auto-check is on. It uses the company and reasons on New check at the time of each run.");
+  ui.busy = false;
+  note("It uses the company and reasons on New check at the time of each run.");
   render();
+  const first = tick();
+  render();
+  await first;
 }
 
 export function initSpender() {
-  $("spender-create").addEventListener("click", create);
   $("spender-backup").addEventListener("click", backup);
   $("spender-copy").addEventListener("click", copyKey);
   $("spender-hide").addEventListener("click", hideKey);
   $("spender-remove").addEventListener("click", remove);
-  $("spender-fund").addEventListener("click", fund);
-  $("auto").addEventListener("change", () => ($("auto").checked ? begin() : (halt(), render())));
-  $("auto-every").addEventListener("change", () => active() && begin());
-  $("auto-stop").addEventListener("click", () => {
+  $("spender-fund").addEventListener("click", async () => (await fund()) && refreshEscrow());
+  $("auto-toggle").addEventListener("click", () => {
+    if (!active()) return turnOn();
     halt();
-    note("Auto-check stopped.");
+    note("Switched off. Nothing more will be bought automatically.");
     render();
+  });
+  $("auto-every").addEventListener("change", () => active() && begin());
+  // "Check now" pays from the money set aside when there is enough, so the wallet is not asked.
+  setQuietPayer({
+    signerFor: (cost) => {
+      const record = account.address ? load() : null;
+      return record && ui.escrow !== null && ui.escrow >= BigInt(cost) ? { ...spendingSigner(record.key), quiet: true } : null;
+    },
+    refresh: refreshEscrow,
   });
   onAccount(() => {
     hideKey();

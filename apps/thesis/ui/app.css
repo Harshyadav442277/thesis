@@ -335,3 +335,6 @@ code { font: 0.8rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; user
 .setup li { margin-bottom: 4px; }
 .setup li.done { color: #12592a; }
 .setup li.done::after { content: " \2713"; font-weight: 800; }
+
+.auto-state { margin-bottom: 8px; font-size: 1.05rem; font-weight: 800; }
+button:disabled { opacity: 0.5; }

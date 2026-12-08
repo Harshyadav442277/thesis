@@ -50,11 +50,11 @@ export const signalLink = (record) =>
   HASH.test(record.signalHash ?? "") ? link("Signal record", SIGNAL_URL + record.signalHash) : null;
 
 /** Filing addresses come from a miner: only an SEC address becomes a link. */
-function filing(url, index) {
+function filing(url, index, label = `SEC filing ${index + 1}`) {
   try {
     const parsed = new URL(url);
     if (parsed.protocol === "https:" && parsed.hostname === "www.sec.gov") {
-      return link(`SEC filing ${index + 1}`, parsed.href, parsed.href);
+      return link(label, parsed.href, parsed.href);
     }
   } catch {
     // Not an address.
@@ -85,7 +85,9 @@ export function statusCard(a) {
     el("h3", { text: a.text }),
     el("p", { cls: "detail", text: detail + second, title: detail + second }),
     el("div", { cls: "links" }, [
-      ...(a.observed?.urls ?? []).map(filing),
+      ...(a.observed?.recent?.length
+        ? a.observed.recent.map(({ url, date }, i) => filing(url, i, date ? `Filed ${date}` : undefined))
+        : (a.observed?.urls ?? []).map((url, i) => filing(url, i))),
       ...[signalLink(a)].filter(Boolean),
     ]),
   ]);

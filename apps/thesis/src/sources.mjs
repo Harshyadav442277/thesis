@@ -26,7 +26,8 @@ function paramsFor({ company }, assumption, now) {
   if (assumption.type === "market_cap_floor") return { asset: `${company.name} (${company.ticker})` };
   return {
     entity: `CIK ${company.cik} form ${assumption.form}`,
-    period: `last ${daysSince(assumption.since, now)} days`,
+    // At least 90 days, so the answer can show what was filed recently; the rules count only from `since`.
+    period: `last ${Math.max(90, daysSince(assumption.since, now))} days`,
   };
 }
 

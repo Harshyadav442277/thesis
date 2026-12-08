@@ -66,10 +66,20 @@ function secUrlFor(url, cik) {
   }
 }
 
+// With nothing filed there is no link to tie the answer to the company, so it must name the CIK it was asked about.
+function nothingFiled(result, cik) {
+  const named = /CIK\s*0*(\d+)/i.exec(String(result?.entity ?? ""))?.[1];
+  return result?.filing_count === 0 && !(result.urls?.length > 0) && Number(named) === Number(cik);
+}
+
 function filing(assumption, thesis, receipt, asOf) {
   const urls = field(receipt, "urls");
   const count = field(receipt, "filing_count");
-  if (!Array.isArray(urls)) return unusable("no urls list");
+  if (!Array.isArray(urls)) {
+    if (!nothingFiled(receipt.result, thesis.company.cik)) return unusable("no urls list");
+    const none = { value: 0, unit: "filings", asOf, urls: [] };
+    return outcome("holding", none, `no ${assumption.form} filing since ${assumption.since}`);
+  }
   if (typeof count !== "number") return unusable("no filing_count");
   const titles = receipt.result.filings;
   const paired = Array.isArray(titles) && titles.length === urls.length;
@@ -83,6 +93,7 @@ function filing(assumption, thesis, receipt, asOf) {
   const counted = matched.filter(({ date }) => !date || date >= assumption.since);
   const observed = {
     value: counted.length, unit: "filings", asOf, urls: counted.map(({ url }) => url),
+    recent: matched.slice(0, 5),
   };
   if (counted.length > 0) {
     const list = counted.map(({ url, date }) => `${date ?? "undated"} ${url}`).join("; ");
@@ -90,7 +101,9 @@ function filing(assumption, thesis, receipt, asOf) {
   }
   if (urls.length > 0 && matched.length === 0) return outcome("unknown", null, "wrong entity");
   if (count === 0 || matched.length > 0) {
-    return outcome("holding", observed, `no ${assumption.form} filing since ${assumption.since}`);
+    const last = matched.map(({ date }) => date).filter(Boolean).sort().at(-1);
+    const latest = last ? `. Latest one: ${last}` : "";
+    return outcome("holding", observed, `no ${assumption.form} filing since ${assumption.since}${latest}`);
   }
   return outcome("unknown", null, `${count} filing(s) reported without a usable URL`);
 }

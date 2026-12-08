@@ -349,3 +349,20 @@ API-key route.
   just after). Thesis reported UNKNOWN, as designed.
 - **OPEN:** each question has one first-choice miner. When it cannot answer, the status is UNKNOWN and no other miner
   is asked. A fallback would cost another purchase and was not built.
+
+## 2026-12-08 ~06:00 UTC: first check paid from a real browser wallet, and what it broke
+
+Run by the owner on the web page (Alphabet, 05:46 UTC). Payment from a browser wallet works: price and filing answers
+were bought. This closes "no purchase signed by a real browser wallet".
+
+- **Fixed:** a filing answer of zero filings read as UNKNOWN, because an empty list of links arrives as missing. It now
+  reads HOLDING when the answer names the CIK asked about. The page asks for at least 90 days and lists recent 8-Ks
+  with dates and links.
+- **Fixed:** automatic checks took several steps and ran first after 6 hours. Now one button (two wallet confirmations),
+  a check at once, and "Check now" uses the same balance without pop-ups.
+- **Checked:** unit tests; a browser run with a stub wallet and stub answers; the node refused an empty throwaway key
+  signed the page's way for lack of balance, not for its signature.
+- **OPEN:** automatic checks have still not run with real funds.
+- **OPEN:** the market value miner failed for Alphabet (HTTP 404 from its own source), shown as UNKNOWN.
+- **Not added:** company news. Three off-network tries returned a 2011 article, nothing, and share-trade filler.
+- **Limit:** "why I own it" is a note shown back to you. Nothing checks it.

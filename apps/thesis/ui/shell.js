@@ -25,7 +25,7 @@ export function showView(name) {
 /** A fresh check: the company is cleared and the reasons go back to their defaults. */
 function newCheck() {
   // While automatic checks are on, the form is what each run re-checks: it is left as it is.
-  if (!$("auto").checked) {
+  if ($("auto-toggle").dataset.on !== "1") {
     $("company").value = "";
     resetForm();
     $("matches").hidden = true;

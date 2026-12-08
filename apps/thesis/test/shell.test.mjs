@@ -26,7 +26,7 @@ test("automatic checks are offered with the results and in the FAQ, and their co
   const dialog = html.match(/<dialog id="auto-dialog"[\s\S]*?<\/dialog>/)?.[0] ?? "";
   assert.equal(html.split('id="open-auto"').length - 1, 1, "one button");
   assert.ok(faq.includes('id="open-auto"'), "the button is in the FAQ");
-  for (const id of ["spender-create", "spender-fund", "auto", "auto-every", "spender-backup"]) {
+  for (const id of ["auto-toggle", "spender-fund", "auto-every", "spender-backup"]) {
     assert.ok(dialog.includes(`id="${id}"`), `#${id} is inside the dialog`);
     assert.equal(html.split(`id="${id}"`).length - 1, 1, `#${id} appears once`);
   }

@@ -269,38 +269,39 @@
 
   <dialog id="auto-dialog" aria-labelledby="h-auto">
     <div class="dialog-head"><h2 id="h-auto">Automatic checks</h2><button type="button" class="close">Close</button></div>
-    <p class="muted">Hands-free checks while this page stays open. You fund a small spending wallet from your own wallet; it can spend only what you put in, in test USDC on Ethereum Sepolia. It re-checks the company and reasons on New check at the time of each run.</p>
-    <p class="muted" id="auto-gate">Connect your wallet first to set one up.</p>
-    <div id="spender-none" hidden><button type="button" class="lime" id="spender-create">Create spending wallet</button></div>
-    <div class="spender" id="spender" hidden>
+    <p class="auto-state" id="auto-status" role="status">Off.</p>
+    <p class="muted">Press Turn on and confirm twice in your wallet, once. It puts $1 of test USDC aside for checks, runs one now, then repeats with no more pop-ups while this page stays open.</p>
+    <p class="muted" id="auto-gate">Connect your wallet first (top right).</p>
+    <div class="funds">
+      <button type="button" class="lime" id="auto-toggle">Turn on</button>
+      <label class="auto">every
+        <select id="auto-every" aria-label="Automatic check interval"><option value="6">6 hours</option><option value="24">24 hours</option></select>
+      </label>
+    </div>
+    <p class="note" id="spender-note" role="status"></p>
+    <details id="spender" hidden>
+      <summary>The money set aside</summary>
       <dl class="balances">
-        <div><dt>Spending wallet</dt><dd id="spender-addr">-</dd></div>
-        <div><dt>Its Telegraph balance</dt><dd id="spender-escrow">-</dd></div>
+        <div><dt>Held by this browser</dt><dd id="spender-addr">-</dd></div>
+        <div><dt>Left to spend</dt><dd id="spender-escrow">-</dd></div>
       </dl>
       <div class="funds">
-        <label class="inline"><span class="sr">Amount to put in the spending wallet, test USDC</span>$<input id="spender-amount" value="1" inputmode="decimal" autocomplete="off" aria-label="Amount to put in the spending wallet, in test USDC, at most 5"></label>
-        <button type="button" class="lime" id="spender-fund">Fund it</button>
+        <label class="inline"><span class="sr">Amount to add, test USDC</span>$<input id="spender-amount" value="1" inputmode="decimal" autocomplete="off" aria-label="Amount to add in test USDC, at most 5"></label>
+        <button type="button" id="spender-fund">Add more</button>
         <button type="button" id="spender-backup">Back up key</button>
         <button type="button" id="spender-remove">Remove</button>
       </div>
       <div class="keybox" id="backup" hidden>
-        <p class="warn">This key controls the spending wallet. Anyone who has it can spend what is in it. Save it somewhere private; it hides again in a minute.</p>
+        <p class="warn">This key controls the money set aside. Anyone who has it can spend it. Save it somewhere private; it hides again in a minute.</p>
         <code id="backup-key"></code>
         <div class="funds"><button type="button" id="spender-copy">Copy</button><button type="button" id="spender-hide">Hide</button></div>
       </div>
-      <label class="auto"><input type="checkbox" id="auto"> Check automatically every
-        <select id="auto-every" aria-label="Automatic check interval"><option value="6">6 hours</option><option value="24">24 hours</option></select>
-      </label>
-      <p class="status" id="auto-status" role="status"></p>
-      <button type="button" id="auto-stop" hidden>Stop</button>
-    </div>
-    <p class="note" id="spender-note" role="status"></p>
-    <ul class="honest">
-      <li>It runs only while this page is open. Close the tab and nothing runs.</li>
-      <li>The spending wallet's key lives only in this browser. Clearing browser data loses access to whatever is left in it.</li>
-      <li>Put in only what you want to spend. At most $5 test USDC at a time, and one run never spends more than $0.60 test USDC.</li>
-      <li>For checks with the page closed, use the command line or OpenClaw (see the FAQ).</li>
-    </ul>
+      <ul class="honest">
+        <li>Its key lives only in this browser. Clearing browser data loses what is left.</li>
+        <li>One run never spends more than $0.60 test USDC.</li>
+        <li>For checks with the page closed, use the command line or OpenClaw (see the FAQ).</li>
+      </ul>
+    </details>
   </dialog>
 
   <script src="/app.js" type="module"></script>

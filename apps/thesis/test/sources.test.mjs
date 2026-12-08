@@ -15,7 +15,7 @@ test("primary plans are direct asks with canonical params and no thesis text", (
   assert.deepEqual(plans.map((p) => p.route.minerId), ["6228", "5283", "6220"]);
   assert.deepEqual(plans.map((p) => p.params), [
     { ticker: "AAPL" },
-    { entity: "CIK 0000320193 form 8-K", period: "last 31 days" },
+    { entity: "CIK 0000320193 form 8-K", period: "last 90 days" },
     { asset: "Apple Inc. (AAPL)" },
   ]);
   assert.ok(!JSON.stringify(plans).includes("holds above"));

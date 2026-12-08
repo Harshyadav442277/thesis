@@ -201,3 +201,13 @@ test("stop ends the schedule", async () => {
   await scheduler.tick();
   assert.equal(ran.length, 0);
 });
+
+test("switching on can make the first run due at once", async () => {
+  let runs = 0;
+  const scheduler = createScheduler({ now: () => 1000, intervalMs: 3_600_000, balance: async () => 1_000_000n, costOf: () => 10_000, run: async () => (runs++, { stopped: null }) });
+  scheduler.start(true);
+  await scheduler.tick();
+  await scheduler.tick();
+  assert.equal(runs, 1);
+  assert.equal(scheduler.state().nextAt, 1000 + 3_600_000);
+});

@@ -121,3 +121,28 @@ test("a related-party answer alone supports no status", () => {
     assert.equal(result.reason, "only related-party evidence");
   }
 });
+
+test("no filings and no list of links is still an answer when it names the company asked about", async () => {
+  const { evaluate } = await import("../src/rules.mjs");
+  const thesis = { company: { name: "Alphabet Inc.", ticker: "GOOGL", cik: "0001652044" } };
+  const assumption = { type: "no_new_filing", form: "8-K", since: "2026-12-08" };
+  const reply = (result) => ({ resultShape: "intent", fieldStatus: { entity: "ok", filing_count: "ok", urls: "missing" }, result });
+  const none = evaluate(assumption, thesis, reply({ entity: "CIK 0001652044", filing_count: 0, urls: null }));
+  assert.equal(none.status, "holding");
+  for (const bad of [{ entity: "CIK 0000320193", filing_count: 0 }, { filing_count: 0 }, { entity: "CIK 0001652044", filing_count: 2 }, { entity: "CIK 0001652044" }]) {
+    assert.equal(evaluate(assumption, thesis, reply(bad)).status, "unknown", JSON.stringify(bad));
+  }
+});
+
+test("older filings are listed for reading and do not raise the flag", async () => {
+  const { evaluate } = await import("../src/rules.mjs");
+  const thesis = { company: { name: "Apple Inc.", ticker: "AAPL", cik: "0000320193" } };
+  const url = "https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/a.htm";
+  const out = evaluate({ type: "no_new_filing", form: "8-K", since: "2026-12-08" }, thesis, {
+    resultShape: "intent", fieldStatus: { filing_count: "ok", urls: "ok" },
+    result: { filing_count: 1, urls: [url], filings: ["Apple Inc. 8-K filed 2026-11-09"] },
+  });
+  assert.equal(out.status, "holding");
+  assert.match(out.reason, /Latest one: 2026-11-09/);
+  assert.deepEqual(out.observed.recent, [{ url, date: "2026-11-09" }]);
+});
