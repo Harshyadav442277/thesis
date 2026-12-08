@@ -76,7 +76,7 @@ the wallet signs one message; the page refuses to sign unless it is the exact es
 to the Telegraph contract. The relay forwards three intents to the node, holds no key and logs nothing. Results
 stay in the visitor's browser. The page is an app shell: a left menu (New check, My checks, Transactions, Examples,
 the last six checks under Recent), the wallet at the top right, and Settings. Automatic checks, which run while the page
-stays open from a small spending wallet the visitor funds, are set up only from the FAQ. The company list is `ui/companies.json`; to widen it, save
+stays open from a small spending wallet the visitor funds, are offered beside the results and in the FAQ. The company list is `ui/companies.json`; to widen it, save
 https://www.sec.gov/files/company_tickers.json from a browser and run
 `node apps/thesis/hosted/companies.mjs <saved file>`.
 

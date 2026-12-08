@@ -38,3 +38,6 @@ The scheduler started it, it made three purchases (#6228, #5283, #6220; each sig
 [../aapl-openclaw/receipts.md](../aapl-openclaw/receipts.md). It reported one change, market value HOLDING to UNKNOWN:
 the miner returned no figure because its own price source was rate-limiting it. Same limits as above otherwise: a
 command payload, no agent turn, no chat channel, and one firing.
+
+`../aapl-openclaw/receipts.md` holds every purchase made for that thesis: the rows of 1 Dec (OpenClaw, triggered by
+hand), 7 Dec 18:33 to 18:34 (a command-line run, not OpenClaw) and 8 Dec 01:45 to 01:46 (the unattended job).
