@@ -355,6 +355,45 @@ textarea[name="why"] { width: 100%; min-height: 6.5em; resize: vertical; padding
 #watch { width: 100%; }
 #example-audit { margin-bottom: 18px; }
 #example-audit:empty { display: none; }
-.alerts-btn { margin-left: auto; margin-right: 10px; font-weight: 700; }
-#alerts-dialog { max-width: 26rem; }
-#alerts-dialog .wide { grid-column: 1 / -1; }
+.alerts-btn { margin-left: auto; margin-right: 10px; background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.alerts-btn + .wallet { margin-left: 0; }
+
+/* The first screen scrolls as one page: no boxes with their own scrollbars. */
+.view.new { flex: none; grid-template-rows: auto auto; align-items: start; }
+.form-panel, .results-panel { overflow: visible; }
+.run { margin-top: 0; }
+.form > .more { grid-column: 1 / -1; display: block; }
+.more[open] > summary { margin-bottom: 8px; }
+.more > :not(summary) { margin-bottom: 8px; }
+.more .since { display: grid; gap: 4px; font-weight: 650; }
+
+.alerts-card { grid-column: 1 / -1; display: grid; gap: 12px; padding: 20px 22px; background: linear-gradient(120deg, var(--navy), var(--deep) 60%, var(--blue)); color: #fff; }
+.alerts-intro h2 { font-size: 1.35rem; font-weight: 800; }
+.alerts-intro p { color: #dbe4f7; }
+.alerts-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; }
+.alerts-form input { width: 100%; min-width: 0; border: 0; border-radius: 12px; padding: 11px 14px; }
+.alerts-form > .lime { padding: 11px 22px; border-radius: 12px; }
+.alerts-card :focus-visible { outline-color: var(--lime); }
+.alerts-find { position: relative; }
+.alerts-matches { position: absolute; z-index: 15; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; margin: 0; padding: 4px; list-style: none; overflow: auto; border-radius: 12px; background: var(--card); box-shadow: 0 12px 28px rgb(13 19 33 / 25%); }
+.alerts-matches button { width: 100%; border: 0; border-radius: 8px; text-align: left; }
+.alerts-matches button:hover, .alerts-matches button:focus-visible { background: var(--page); outline-color: var(--blue); }
+.alerts-chosen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.alerts-chosen:empty { display: none; }
+.alerts-chosen li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-radius: 999px; background: var(--lime); color: var(--ink); font-weight: 700; }
+.alerts-chosen button { padding: 0 8px; border: 0; background: none; font-size: 1.1rem; }
+.alerts-small { grid-column: 1 / -1; color: #b7c4e2; font-size: 0.78rem; }
+.alerts-note { font-weight: 700; }
+.alerts-note:empty { display: none; }
+#alerts-stop { justify-self: start; padding: 11px 22px; border-radius: 12px; }
+
+@media (max-width: 1023px) {
+  .view.new { grid-template-rows: none; }
+  .alerts-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  /* The form is the first thing on a phone, so the top bar keeps its room for the title. */
+  .alerts-btn { display: none; }
+  .alerts-btn + .wallet { margin-left: auto; }
+  .alerts-chosen button { min-width: 44px; }
+}

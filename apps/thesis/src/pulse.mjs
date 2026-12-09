@@ -7,7 +7,7 @@ import { normalise } from "./receipt.mjs";
 import { planFor } from "./sources.mjs";
 
 export const RULE = { pct: 3, minutes: 60, quietMinutes: 120 };
-export const MAX_TICKERS = 5;
+export const MAX_TICKERS = 10;
 const KEEP_MS = 5 * 86_400_000;
 
 /**

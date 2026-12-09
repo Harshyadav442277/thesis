@@ -205,9 +205,10 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md), [OpenClaw skill](openclaw/thesis/SKILL
 
 ## Price-move emails
 
-On the website, "Get email alerts": a visitor picks Tesla, Apple or Nvidia and gives an address. After following the
-link in the confirmation mail they get an email when that share price rises or falls 3% or more within an hour. Every
-alert has a link to stop. Prices are bought on Telegraph and a move is read twice before anything is sent.
+On the first screen of the website a visitor adds up to 5 US companies (any ticker) and gives an address. After
+following the link in the confirmation mail they get an email when one of those share prices rises or falls 3% or more
+within an hour. Every alert has a link to stop. Prices are bought on Telegraph and a move is read twice before anything
+is sent. A ticker the price miner does not know brings no alert.
 
 GitHub runs the check every 15 minutes in US market hours (`.github/workflows/price-alerts.yml`, on when the
 repository variable `PRICE_ALERTS` is `on`). It buys nothing while nobody is subscribed. The website keeps the
@@ -217,5 +218,6 @@ with GitHub's signed identity token.
 The operator sets up, on the Vercel project: a private Blob store, and either `GMAIL_USER` with
 `GMAIL_APP_PASSWORD`, or `RESEND_API_KEY` with `ALERT_EMAIL_FROM` on a verified domain. Then redeploy.
 
-Cost to the operator: about $0.27 test USDC per subscribed company per trading day. Sign-ups are capped at 50.
+Cost to the operator: about $0.27 test USDC per watched company per trading day. At most 10 different companies are
+watched (about $2.70 a day), for at most 50 addresses.
 Locally, without sending: `node apps/thesis/bin/thesis.mjs pulse TSLA --live`.

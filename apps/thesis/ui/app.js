@@ -1,6 +1,6 @@
 // The screen. Server data includes miner-supplied text: it is only ever set as text, never parsed as markup.
 import { chooseCompany, initFlow, ownPurchases } from "/flow.js";
-import { initAlerts } from "/alerts.js";
+import { initAlerts, suggestAlert } from "/alerts.js";
 import { initSearch } from "/search.js";
 import { initShell, renderChecks } from "/shell.js";
 import { $, ADDRESS, ETHERSCAN, HASH, batchLink, el, link, money, open, purchaseRows, short, statusCard, when, play } from "/views.js";
@@ -166,7 +166,10 @@ async function start() {
       initWallet();
       initFlow({ purchases: renderRows, checks: renderChecks });
       initSpender();
-      await initSearch(chooseCompany);
+      await initSearch((company) => {
+        chooseCompany(company);
+        suggestAlert(company);
+      });
       showExampleAudit();
       initAlerts();
       renderRows();

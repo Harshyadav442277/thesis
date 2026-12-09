@@ -1,6 +1,6 @@
 // `thesis pulse`: one round of price checks. With --send the watched companies come from the website's sign-ups
 // and the website sends the mail; without it, name the companies and the alert is only printed.
-import { AUDIENCE, SITE } from "../relay/alerts.mjs";
+import { AUDIENCE, SITE, TICKER } from "../relay/alerts.mjs";
 import { catalogue } from "./catalogue.mjs";
 import { APP_DIR, config, envFileTracked, loadEnv, stateDir } from "./config.mjs";
 import { anjomanPayer } from "./payer.mjs";
@@ -51,7 +51,7 @@ export async function pulseCommand({ list, send = false }, { env = process.env, 
   } else {
     tickers = [...new Set(String(list ?? "").split(/[\s,]+/).map((t) => t.toUpperCase()).filter(Boolean))];
   }
-  if (!tickers.length || tickers.length > MAX_TICKERS || tickers.some((t) => !/^[A-Z.]{1,6}$/.test(t))) {
+  if (!tickers.length || tickers.length > MAX_TICKERS || !tickers.every((t) => TICKER.test(t))) {
     log(`Name 1 to ${MAX_TICKERS} US tickers separated by commas.`);
     return 3;
   }

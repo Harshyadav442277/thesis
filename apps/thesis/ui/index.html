@@ -48,7 +48,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <h1 id="view-title">New check</h1>
-        <button type="button" class="alerts-btn" data-alerts>Get email alerts</button>
+        <button type="button" class="alerts-btn" data-alerts data-app>Email alerts</button>
         <div class="wallet" data-app>
           <button type="button" class="lime" id="connect">Connect wallet</button>
           <button type="button" class="addr-chip" id="wallet-chip" aria-haspopup="true" aria-expanded="false" aria-controls="wallet-menu" hidden>
@@ -76,6 +76,24 @@
 
       <main class="views">
         <section class="view new" id="view-new" aria-labelledby="view-title">
+          <section class="panel alerts-card" id="alerts-card" aria-labelledby="h-alerts" data-app>
+            <div class="alerts-intro">
+              <h2 id="h-alerts">Get an email when a stock moves fast</h2>
+              <p>Up or down 3% within an hour. Any US company. Free, no wallet.</p>
+            </div>
+            <form id="alerts-form" class="alerts-form" autocomplete="off">
+              <div class="alerts-find">
+                <input id="alerts-company" type="search" placeholder="Add a company or ticker" maxlength="60" aria-label="Company or ticker to add" aria-controls="alerts-matches">
+                <ul id="alerts-matches" class="alerts-matches" role="listbox" hidden></ul>
+              </div>
+              <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" aria-label="Your email">
+              <button type="submit" class="lime" id="alerts-send">Email me</button>
+              <ul id="alerts-chosen" class="alerts-chosen" aria-label="Companies to watch"></ul>
+              <p class="alerts-small">Checked every 15 minutes while US markets are open. Your address is used only for these alerts, and every email has a link to stop.</p>
+            </form>
+            <button type="button" class="lime" id="alerts-stop" hidden>Stop these alerts</button>
+            <p class="alerts-note" id="alerts-note" role="status"></p>
+          </section>
           <div class="panel form-panel">
             <form id="reasons" class="form" autocomplete="off">
               <label>Company (US-listed only)
@@ -87,7 +105,8 @@
                 <textarea name="why" rows="4" maxlength="1000" placeholder="Sales keep growing&#10;Debt stays low&#10;Regulators will not hurt the business"></textarea>
               </label>
               <p class="hint">Each line is sent to Telegraph miners and appears on its public feed. Write nothing private.</p>
-              <h3 class="alerts-h">Also warn me (optional)</h3>
+              <details class="more">
+              <summary>Also warn me about price or filings (optional)</summary>
               <div class="rule">
                 <span>Warn me if the share price</span>
                 <div class="rule-row">
@@ -100,6 +119,7 @@
               </div>
               <p class="hint">A % drop is measured from your first check of this company.</p>
               <label class="since"><span><input type="checkbox" name="watchFilings"> Warn me about new company filings (SEC 8-K) from</span> <input name="since" type="date"></label>
+              </details>
               <p class="muted" id="reasons-note">Write at least one assumption.</p>
             </form>
             <div class="run spending">
@@ -196,23 +216,6 @@
     </div>
   </div>
 
-  <dialog id="alerts-dialog" aria-labelledby="h-alerts">
-    <div class="dialog-head"><h2 id="h-alerts">Email alerts</h2><button type="button" class="close">Close</button></div>
-    <form id="alerts-form" class="form">
-      <p class="muted wide">Get an email when a share price rises or falls 3% within an hour. Checked every 15 minutes while US markets are open. Free, no wallet.</p>
-      <label class="wide">Company
-        <select name="ticker"><option value="TSLA">Tesla (TSLA)</option><option value="AAPL">Apple (AAPL)</option><option value="NVDA">Nvidia (NVDA)</option></select>
-      </label>
-      <label class="wide">Your email
-        <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
-      </label>
-      <button type="submit" class="lime big wide" id="alerts-send">Email me</button>
-      <p class="hint">Your address is stored only to send these alerts. Every email has a link to stop.</p>
-    </form>
-    <button type="button" class="lime big" id="alerts-stop" hidden>Stop these alerts</button>
-    <p class="note" id="alerts-note" role="status"></p>
-  </dialog>
-
   <dialog id="check-detail" class="drawer" aria-labelledby="h-check-detail">
     <div class="dialog-head"><h2 id="h-check-detail">Check</h2><button type="button" class="close">Close</button></div>
     <div id="check-body"></div>
@@ -278,7 +281,7 @@
       <p>Yes, while this page stays open. Checks can run on a schedule, every 6 or 24 hours, using a small spending wallet that you fund from your own wallet. It can spend only what you put in it, and its key stays in this browser, so clearing browser data loses what is left in it. The page must stay open: close the tab and nothing runs. To check with the page closed, use the command line with your own Telegraph key, or OpenClaw, which runs the same checks on a schedule; see the source code for the steps.</p>
       <button type="button" class="lime" id="open-auto">Set up automatic checks</button>
     </details>
-    <details><summary>Where are my results kept?</summary><p>Only in this browser, per wallet, and so is the spending wallet's key. Nothing is sent to a server except the purchases themselves and, if you sign up for email alerts, your email address and the company you chose.</p></details>
+    <details><summary>Where are my results kept?</summary><p>Only in this browser, per wallet, and so is the spending wallet's key. Nothing is sent to a server except the purchases themselves and, if you sign up for email alerts, your email address and the companies you chose.</p></details>
     <details id="faq-current" hidden><summary>How current is the example?</summary><p id="current"></p></details>
   </dialog>
 

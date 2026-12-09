@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
 import test from "node:test";
-import { AUDIENCE, MAX_SUBSCRIPTIONS, route } from "../relay/alerts.mjs";
+import { AUDIENCE, MAX_COMPANIES, MAX_SUBSCRIBERS, route } from "../relay/alerts.mjs";
 import { mailer } from "../relay/_mailer.mjs";
+import { MAX_TICKERS } from "../src/pulse.mjs";
 
 const NOW = Date.parse("2026-12-08T16:00:00Z");
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -25,10 +26,10 @@ function setup() {
   };
   const call = (method, query, body, headers = {}) =>
     route({ method, query: new URLSearchParams(query), body, headers }, deps);
-  const signUp = (email, ticker = "TSLA") => call("POST", "do=subscribe", { email, ticker });
+  const signUp = (email, ...tickers) => call("POST", "do=subscribe", { email, tickers: tickers.length ? tickers : ["TSLA"] });
   const linkIn = (mail, action) => new URL(mail.text.match(new RegExp(`https://\\S+do=${action}\\S+`))[0]).search.slice(1);
-  const alert = (token = jwt(), id = "a1") =>
-    call("POST", "do=notify", { ticker: "TSLA", subject: "TSLA down 3.1%", text: "moved", id }, { authorization: `Bearer ${token}` });
+  const alert = (token = jwt(), id = "a1", ticker = "TSLA") =>
+    call("POST", "do=notify", { ticker, subject: `${ticker} down 3.1%`, text: "moved", id }, { authorization: `Bearer ${token}` });
   return { doc, mails, deps, call, signUp, linkIn, alert };
 }
 
@@ -62,20 +63,20 @@ test("the same alert is not mailed twice, and a failed one is tried again", asyn
   assert.deepEqual((await s.alert()).json, { sent: 0, failed: 0 });
 });
 
-test("one confirmation a day per address, and the answer never says who is on the list", async () => {
+test("at most three confirmations a day per address, and the answer never says who is on the list", async () => {
   const s = setup();
   const first = await s.signUp("a@example.com");
-  const second = await s.signUp("a@example.com");
-  assert.deepEqual(first.json, second.json);
-  assert.equal(s.mails.length, 1);
+  for (let i = 0; i < 5; i += 1) assert.deepEqual((await s.signUp("a@example.com")).json, first.json);
+  assert.equal(s.mails.length, 3);
   for (const bad of ["no", "a@b", "a@example.com\nBcc: x@y.com", "<x>@y.com"]) assert.equal((await s.signUp(bad)).code, 400, bad);
-  assert.equal((await s.signUp("a@example.com", "GME")).code, 400);
-  assert.equal((await s.call("POST", "do=subscribe", { email: "b@example.com", ticker: "TSLA" }, { origin: "https://evil.example", host: "site" })).code, 403);
+  for (const bad of ["", "TOOLONGX", "A B", "<B>", "1234"]) assert.equal((await s.signUp("c@example.com", bad)).code, 400, bad);
+  assert.equal((await s.signUp("c@example.com", "A", "B", "C", "D", "E", "F")).code, 400);
+  assert.equal((await s.call("POST", "do=subscribe", { email: "b@example.com", tickers: ["TSLA"] }, { origin: "https://evil.example", host: "site" })).code, 403);
 });
 
 test("the list is capped", async () => {
   const s = setup();
-  for (let i = 0; i < MAX_SUBSCRIPTIONS; i += 1) await s.signUp(`u${i}@example.com`);
+  for (let i = 0; i < MAX_SUBSCRIBERS; i += 1) await s.signUp(`u${i}@example.com`);
   assert.equal((await s.signUp("late@example.com")).code, 429);
 });
 
@@ -95,4 +96,34 @@ test("without a mail account the form says so and nothing is stored", async () =
   assert.deepEqual(s.doc.subs, {});
   assert.equal(mailer({}), null);
   assert.equal(typeof mailer({ GMAIL_USER: "a@gmail.com", GMAIL_APP_PASSWORD: "abcd efgh" }), "function");
+});
+
+test("any US ticker can be added, several at once, and each is alerted separately", async () => {
+  const s = setup();
+  await s.signUp("a@example.com", "gme", "BRK-B");
+  await s.call("GET", s.linkIn(s.mails[0], "confirm"));
+  assert.deepEqual((await s.call("GET", "do=watch")).json.watch, ["GME", "BRK-B"]);
+  assert.deepEqual((await s.alert(jwt(), "x", "GME")).json, { sent: 1, failed: 0 });
+  assert.deepEqual((await s.alert(jwt(), "y", "BRK-B")).json, { sent: 1, failed: 0 });
+  assert.deepEqual((await s.alert(jwt(), "x", "GME")).json, { sent: 0, failed: 0 });
+  // A company added later needs its own confirmation, and joins the ones already there.
+  await s.signUp("a@example.com", "F");
+  assert.equal((await s.call("GET", "do=watch")).json.watch.includes("F"), false);
+  await s.call("GET", s.linkIn(s.mails.at(-1), "confirm"));
+  assert.deepEqual((await s.call("GET", "do=watch")).json.watch, ["F", "GME", "BRK-B"]);
+});
+
+test("no more companies are watched than the job can check", async () => {
+  assert.equal(MAX_COMPANIES, MAX_TICKERS);
+  const s = setup();
+  const names = [..."ABCDEFGHIJ"];
+  await s.signUp("one@example.com", ...names.slice(0, 5));
+  await s.signUp("two@example.com", ...names.slice(5, 9));
+  await s.signUp("late@example.com", "K", "L");
+  for (const mail of s.mails.slice(0, 2)) await s.call("GET", s.linkIn(mail, "confirm"));
+  // Asked while there was room, confirmed after it filled: only what still fits is taken.
+  await s.call("GET", s.linkIn(s.mails[2], "confirm"));
+  assert.equal((await s.call("GET", "do=watch")).json.watch.length, MAX_COMPANIES);
+  assert.equal((await s.signUp("more@example.com", "Z")).code, 429);
+  assert.equal((await s.signUp("more@example.com", "A")).code, 200);
 });
