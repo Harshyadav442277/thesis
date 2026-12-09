@@ -425,3 +425,10 @@ Later on 8 Dec, replacing the owner-only version above: visitors sign up on the 
 - **OPEN:** no storage or mail account is set on the live site yet, so no real mail has been sent to anyone.
 - **OPEN:** Google may refuse sign-ins from a server; the sender's address is visible to every subscriber.
 - **Limit:** an open form can make the sender mail a stranger one confirmation a day per company, up to the cap of 50.
+
+## Email alerts for any company (2026-12-09, branch `alerts-any-company`)
+
+- **Checked:** unit tests, and the form, confirm link, stop link and closed state on a local copy with no real mail.
+- **Not proven:** real mail delivery; a price bought for any ticker added this way (only AAPL, TSLA and NVDA before).
+- **Known limit:** 10 companies are watched in all, so two addresses with five each, junk tickers included, close the
+  list to every other company until they stop. The limit is what caps the operator's spend.
