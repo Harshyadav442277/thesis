@@ -127,3 +127,20 @@ test("no more companies are watched than the job can check", async () => {
   assert.equal((await s.signUp("more@example.com", "Z")).code, 429);
   assert.equal((await s.signUp("more@example.com", "A")).code, 200);
 });
+
+test("an automatic check's result goes only to a confirmed address, from the browser that signed up", async () => {
+  const s = setup();
+  const key = "a".repeat(48);
+  const report = (over = {}) => s.call("POST", "do=report", { email: "a@example.com", key, ticker: "TSLA", counts: { broken: 1, holding: 2 }, changed: 1, ...over });
+  await s.call("POST", "do=subscribe", { email: "a@example.com", tickers: ["TSLA"], key });
+  assert.equal((await report()).code, 403);
+  await s.call("GET", s.linkIn(s.mails[0], "confirm"));
+  assert.equal((await report({ key: "b".repeat(48) })).code, 403);
+  assert.equal((await report({ ticker: "AAPL" })).code, 403);
+  assert.equal((await report({ counts: { "<a>": 1 } })).code, 400);
+  assert.equal((await report()).code, 200);
+  assert.equal(s.mails[1].subject, "TSLA check: 1 broken, 2 holding");
+  assert.match(s.mails[1].text, /1 changed since/);
+  await report();
+  assert.equal(s.mails.length, 2);
+});

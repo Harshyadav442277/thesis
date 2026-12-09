@@ -5,7 +5,7 @@ import { clearOwn, ownChecks, ownPurchases, resetForm } from "/flow.js";
 import { $, asked, cost, el, miner, money, open, openReceipt, play, statusCard, when } from "/views.js";
 import { account, onAccount } from "/wallet.js";
 
-const TITLES = { new: "New check", checks: "My checks", transactions: "Transactions", examples: "Examples" };
+const TITLES = { new: "New check", checks: "My checks", alerts: "Email alerts", transactions: "Transactions", examples: "Examples" };
 let filter = "all";
 
 const statusDot = (status) => el("span", { cls: `dot s-${status}`, "aria-hidden": "true" });

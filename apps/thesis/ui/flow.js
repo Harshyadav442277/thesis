@@ -94,6 +94,9 @@ const problem = (message) => {
   $("reasons-note").textContent = message;
 };
 
+/** The company on New check, or null. */
+export const chosenCompany = () => state.company;
+
 /** The thesis the form describes, or the reason it cannot be built. */
 function thesisFromForm() {
   if (!state.company) throw new Error("Pick a company first.");
@@ -298,7 +301,7 @@ export async function run(signer = walletSigner(), auto = null) {
   await refreshBalances();
   await quiet?.refresh();
   updateButton();
-  return { stopped: result.stopped, changed: result.cards.filter((c) => c.was || c.fresh) };
+  return { stopped: result.stopped, changed: result.cards.filter((c) => c.was || c.fresh), cards: result.cards, ticker: thesis.company.ticker };
 }
 
 export function chooseCompany(company) {

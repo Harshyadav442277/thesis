@@ -1,6 +1,7 @@
 // Auto-check: a spending wallet whose key lives only in this browser, funded from the visitor's own wallet, that
 // signs the same checks without a pop-up while this page stays open. The key is shown only when "Back up key"
 // is pressed, and is never logged or sent anywhere.
+import { mailResult } from "/alerts.js";
 import { createScheduler, escrowOf, INTERVAL_MS } from "/auto.js";
 import { refreshForm, run, setQuietPayer, worstCost } from "/flow.js";
 import { data, dollars, DIAMOND, toFundingUnits, USDC } from "/pay.js";
@@ -242,6 +243,7 @@ async function begin() {
       if (!current) throw new Error("the spending wallet is gone.");
       const out = await run(spendingSigner(current.key), { fundingTx: current.fundingTx ?? null, stopped: () => ui.stop });
       if (out?.changed.length) notify(out.changed);
+      if (out && !out.stopped) mailResult(out);
       return out;
     },
   });

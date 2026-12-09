@@ -1,4 +1,5 @@
-// Email alerts, on the first screen: add any US company, give an address, and end it from the link in any alert.
+// Email alerts: price moves for any US company, and the results of automatic checks. Ended from the link in any mail.
+import { chosenCompany } from "/flow.js";
 import { find } from "/search.js";
 import { showView } from "/shell.js";
 import { $, el } from "/views.js";
@@ -11,12 +12,13 @@ let suggested = null; // the company picked for an audit, offered until the visi
 
 const say = (message) => ($("alerts-note").textContent = message);
 
-async function post(action, body) {
+async function post(action, body, tell = say) {
   const response = await fetch(`/api/alerts?do=${action}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   const out = await response.json().catch(() => ({}));
-  say(out.message ?? out.error ?? "That did not work. Try again later.");
+  tell(out.message ?? out.error ?? "That did not work. Try again later.");
+  return response.ok;
 }
 
 function draw() {
@@ -78,9 +80,40 @@ function search(companies) {
   });
 }
 
-function goToForm() {
-  showView("new");
-  $("alerts-card").scrollIntoView({ block: "start" });
+// The address asked for in Automatic checks, with a random key that shows later results come from this browser.
+const MAIL_KEY = "thesis-mail";
+const autoSay = (message) => ($("auto-mail-note").textContent = message);
+
+function savedMail() {
+  try {
+    return JSON.parse(localStorage.getItem(MAIL_KEY));
+  } catch {
+    return null;
+  }
+}
+
+async function askForResults(event) {
+  event.preventDefault();
+  const company = chosenCompany();
+  if (!company || !TICKER.test(company.t)) return autoSay("Pick a company on New check first.");
+  const email = $("auto-email").value.trim().toLowerCase();
+  const old = savedMail();
+  const key = old?.email === email ? old.key
+    : Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem(MAIL_KEY, JSON.stringify({ email, key }));
+  $("auto-mail-send").disabled = true;
+  autoSay("Sending…");
+  await post("subscribe", { email, tickers: [company.t], key }, autoSay).catch(() => autoSay("No connection. Try again."));
+  $("auto-mail-send").disabled = false;
+}
+
+/** After an automatic check: how many assumptions are in each state. No words of the visitor's are sent. */
+export async function mailResult({ ticker, cards, changed }) {
+  const mail = savedMail();
+  if (!mail || !cards?.length) return;
+  const counts = {};
+  for (const { status } of cards) counts[status] = (counts[status] ?? 0) + 1;
+  await post("report", { ...mail, ticker, counts, changed: changed.length }, autoSay).catch(() => {});
 }
 
 /** What a link from a mail asks to see. */
@@ -89,7 +122,7 @@ function fromLink() {
   const state = query.get("alerts");
   if (!state) return;
   history.replaceState(null, "", location.pathname);
-  goToForm();
+  showView("alerts");
   if (state === "on") say("Confirmed. You will get an email when the price moves fast.");
   else if (state === "bad") say("That link no longer works. Sign up again here.");
   else if (state === "stop") {
@@ -103,12 +136,8 @@ function fromLink() {
 }
 
 export async function initAlerts() {
-  for (const button of document.querySelectorAll("[data-alerts]")) {
-    button.addEventListener("click", () => {
-      goToForm();
-      $("alerts-company").focus();
-    });
-  }
+  $("auto-mail").addEventListener("submit", askForResults);
+  $("auto-email").value = savedMail()?.email ?? "";
   const companies = await fetch("/companies.json").then((r) => r.json()).catch(() => []);
   search(companies);
   $("alerts-form").addEventListener("submit", async (event) => {
@@ -129,5 +158,7 @@ export async function initAlerts() {
     // Said before anyone types an address, not after.
     $("alerts-send").disabled = true;
     say("Email sending is not switched on yet, so sign-ups are closed for now.");
+    $("auto-mail-send").disabled = true;
+    autoSay("Email sending is not switched on yet.");
   }
 }

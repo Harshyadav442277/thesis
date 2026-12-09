@@ -19,6 +19,7 @@
       <nav class="nav" aria-label="Views">
         <button type="button" data-view="new" data-app>New check</button>
         <button type="button" data-view="checks" data-app>My checks</button>
+        <button type="button" data-view="alerts" data-app>Email alerts</button>
         <button type="button" data-view="transactions">Transactions</button>
         <button type="button" data-view="examples">Examples</button>
       </nav>
@@ -48,7 +49,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <h1 id="view-title">New check</h1>
-        <button type="button" class="alerts-btn" data-alerts data-app>Email alerts</button>
         <div class="wallet" data-app>
           <button type="button" class="lime" id="connect">Connect wallet</button>
           <button type="button" class="addr-chip" id="wallet-chip" aria-haspopup="true" aria-expanded="false" aria-controls="wallet-menu" hidden>
@@ -76,24 +76,6 @@
 
       <main class="views">
         <section class="view new" id="view-new" aria-labelledby="view-title">
-          <section class="panel alerts-card" id="alerts-card" aria-labelledby="h-alerts" data-app>
-            <div class="alerts-intro">
-              <h2 id="h-alerts">Get an email when a stock moves fast</h2>
-              <p>Up or down 3% within an hour. Any US company. Free, no wallet.</p>
-            </div>
-            <form id="alerts-form" class="alerts-form" autocomplete="off">
-              <div class="alerts-find">
-                <input id="alerts-company" type="search" placeholder="Add a company or ticker" maxlength="60" aria-label="Company or ticker to add" aria-controls="alerts-matches">
-                <ul id="alerts-matches" class="alerts-matches" role="listbox" hidden></ul>
-              </div>
-              <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" aria-label="Your email">
-              <button type="submit" class="lime" id="alerts-send">Email me</button>
-              <ul id="alerts-chosen" class="alerts-chosen" aria-label="Companies to watch"></ul>
-              <p class="alerts-small">Checked every 15 minutes while US markets are open. Your address is used only for these alerts, and every email has a link to stop.</p>
-            </form>
-            <button type="button" class="lime" id="alerts-stop" hidden>Stop these alerts</button>
-            <p class="alerts-note" id="alerts-note" role="status"></p>
-          </section>
           <div class="panel form-panel">
             <form id="reasons" class="form" autocomplete="off">
               <label>Company (US-listed only)
@@ -168,6 +150,27 @@
           <div class="panel scroller">
             <ul class="checks" id="checks-list"></ul>
             <p class="empty" id="checks-empty"></p>
+          </div>
+        </section>
+
+        <section class="view" id="view-alerts" aria-labelledby="view-title" hidden>
+          <div class="panel alerts-card">
+            <div class="alerts-intro">
+              <h2>Get an email when a stock moves fast</h2>
+              <p>Up or down 3% within an hour. Any US company. Free, no wallet.</p>
+            </div>
+            <form id="alerts-form" class="alerts-form" autocomplete="off">
+              <div class="alerts-find">
+                <input id="alerts-company" type="search" placeholder="Add a company or ticker" maxlength="60" aria-label="Company or ticker to add" aria-controls="alerts-matches">
+                <ul id="alerts-matches" class="alerts-matches" role="listbox" hidden></ul>
+              </div>
+              <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" aria-label="Your email">
+              <button type="submit" class="lime" id="alerts-send">Email me</button>
+              <ul id="alerts-chosen" class="alerts-chosen" aria-label="Companies to watch"></ul>
+              <p class="alerts-small">Checked every 15 minutes while US markets are open. Your address is used only for these alerts, and every email has a link to stop.</p>
+            </form>
+            <button type="button" class="lime" id="alerts-stop" hidden>Stop these alerts</button>
+            <p class="alerts-note" id="alerts-note" role="status"></p>
           </div>
         </section>
 
@@ -297,6 +300,15 @@
       </label>
     </div>
     <p class="note" id="spender-note" role="status"></p>
+    <form id="auto-mail" class="auto-mail" autocomplete="off">
+      <label for="auto-email">Email me the result of each check (optional)</label>
+      <div class="funds">
+        <input id="auto-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+        <button type="submit" id="auto-mail-send">Email me</button>
+      </div>
+      <p class="note">For the company on New check. It also sends you fast price-move emails for it. Starts after you open the confirmation link.</p>
+      <p class="note" id="auto-mail-note" role="status"></p>
+    </form>
     <details id="spender" hidden>
       <summary>The money set aside</summary>
       <dl class="balances">

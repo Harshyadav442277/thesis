@@ -432,3 +432,5 @@ Later on 8 Dec, replacing the owner-only version above: visitors sign up on the 
 - **Not proven:** real mail delivery; a price bought for any ticker added this way (only AAPL, TSLA and NVDA before).
 - **Known limit:** 10 companies are watched in all, so two addresses with five each, junk tickers included, close the
   list to every other company until they stop. The limit is what caps the operator's spend.
+- **Result emails for automatic checks:** run end to end on the local copy with a hand-given result, not from a paid
+  automatic run. They go only while the page that runs the checks stays open.

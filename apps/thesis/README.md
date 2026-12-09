@@ -205,9 +205,11 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md), [OpenClaw skill](openclaw/thesis/SKILL
 
 ## Price-move emails
 
-On the first screen of the website a visitor adds up to 5 US companies (any ticker) and gives an address. After
+Under Email alerts in the menu a visitor adds up to 5 US companies (any ticker) and gives an address. After
 following the link in the confirmation mail they get an email when one of those share prices rises or falls 3% or more
-within an hour. Every alert has a link to stop. Prices are bought on Telegraph and a move is read twice before anything
+within an hour. Every alert has a link to stop.
+In Automatic checks (every 6 or 24 hours) a visitor can also have each check's result mailed: the number of
+assumptions broken, weakening, holding or unknown. Prices are bought on Telegraph and a move is read twice before anything
 is sent. A ticker the price miner does not know brings no alert.
 
 GitHub runs the check every 15 minutes in US market hours (`.github/workflows/price-alerts.yml`, on when the

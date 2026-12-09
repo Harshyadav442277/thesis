@@ -12,6 +12,8 @@ export const MAX_COMPANIES = 10; // different companies watched at once, over al
 export const MAX_PER_ADDRESS = 5;
 export const MAX_SUBSCRIBERS = 50; // far below what one mail account may send in a day
 const MAILS_PER_DAY = 3; // confirmation mails to one address, so nobody can be flooded through the form
+const REPORT_GAP = 5 * 3_600_000; // automatic checks run every 6 or 24 hours
+const STATES = ["broken", "weakening", "holding", "unknown"];
 const DAY = 86_400_000;
 const REPOSITORY = "Harshyadav442277/thesis";
 export const AUDIENCE = "thesis-alerts";
@@ -20,6 +22,8 @@ const ISSUER = "https://token.actions.githubusercontent.com";
 const EMAIL = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/;
 const idOf = (email) => createHash("sha256").update(email).digest("hex").slice(0, 32);
 const same = (a, b) => typeof a === "string" && typeof b === "string" && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const hashed = (key) => createHash("sha256").update(key).digest("hex");
+const KEY = /^[0-9a-f]{48}$/;
 const link = (action, id, token) => `${SITE}/api/alerts?do=${action}&id=${id}&t=${token}`;
 
 const reply = (code, json) => ({ code, json });
@@ -46,7 +50,8 @@ async function subscribe(body, { store, mail, now }) {
     // The same answer either way, so the form never tells whether an address is on the list.
     if (asks.length >= MAILS_PER_DAY) return { quiet: true };
     const token = sub?.token ?? randomBytes(24).toString("hex");
-    doc.subs[id] = { email, token, tickers: sub?.tickers ?? [], lastAlert: sub?.lastAlert ?? {}, pending: asked, asks: [...asks, now] };
+    doc.subs[id] = { email, token, tickers: sub?.tickers ?? [], lastAlert: sub?.lastAlert ?? {}, pending: asked, asks: [...asks, now],
+      keys: sub?.keys ?? [], pendingKey: KEY.test(body.key ?? "") ? hashed(body.key) : null, reported: sub?.reported ?? {} };
     return { token };
   });
   if (next.crowded) return reply(429, { error: `${MAX_COMPANIES} companies are already being watched, which is the limit for now. Pick one of those, or try later.` });
@@ -57,7 +62,7 @@ async function subscribe(body, { store, mail, now }) {
       to: email,
       subject: `Confirm price alerts for ${asked.join(", ")}`,
       text: [
-        `Someone, hopefully you, asked for an email when the share price of ${asked.join(", ")} moves fast.`,
+        `Someone, hopefully you, asked for an email when the share price of ${asked.join(", ")} moves fast${KEY.test(body.key ?? "") ? ", and with the results of automatic checks" : ""}.`,
         "", `To start, open: ${link("confirm", id, next.token)}`, "",
         "If this was not you, ignore this mail: nothing more will be sent.",
       ].join("\n"),
@@ -78,9 +83,53 @@ async function confirm(id, token, { store }) {
     const fits = sub.pending.filter((t) => all.has(t) || (all.size < MAX_COMPANIES && all.add(t)));
     sub.tickers = [...new Set([...fits, ...sub.tickers])].slice(0, MAX_PER_ADDRESS);
     sub.pending = [];
+    if (sub.pendingKey) sub.keys = [...new Set([sub.pendingKey, ...sub.keys])].slice(0, 3);
+    sub.pendingKey = null;
     return sub.tickers.length > 0;
   });
   return go(ok ? "/?alerts=on" : "/?alerts=bad");
+}
+
+/**
+ * The result of a visitor's own automatic check, mailed to their confirmed address. The browser that signed up holds
+ * the key. Only counts travel: the mail's words are all written here, so nothing can be posted through it.
+ */
+async function report(body, { store, mail, now }) {
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  const ticker = String(body?.ticker ?? "");
+  const count = (value) => (Number.isInteger(value) && value > 0 && value <= 20 ? value : 0);
+  const counts = STATES.map((state) => [state, count(body?.counts?.[state])]).filter(([, n]) => n);
+  if (!TICKER.test(ticker) || !KEY.test(body?.key ?? "") || !counts.length) return reply(400, { error: "bad report" });
+  const id = idOf(email);
+  const sub = await store.update((doc) => {
+    const found = doc.subs[id];
+    if (!found?.keys.includes(hashed(body.key)) || !found.tickers.includes(ticker)) return null;
+    if (now - (found.reported[ticker] ?? 0) < REPORT_GAP) return { early: true };
+    found.reported[ticker] = now;
+    return { token: found.token };
+  });
+  if (!sub) return reply(403, { error: "Open the confirmation link in your email first." });
+  if (sub.early) return reply(200, { message: "A result for this company was mailed less than 5 hours ago." });
+  const stop = link("unsubscribe", id, sub.token);
+  const changed = count(body.changed);
+  const summary = counts.map(([state, n]) => `${n} ${state}`).join(", ");
+  try {
+    await mail({
+      to: email,
+      subject: `${ticker} check: ${summary}`,
+      text: [
+        `Your automatic check of ${ticker} has run: ${summary}.`,
+        changed ? `${changed} changed since the check before.` : "Nothing changed since the check before.",
+        "", `The evidence is in the browser that ran it, under My checks: ${SITE}`, "",
+        `Not investment advice. Stop these emails: ${stop}`,
+      ].join("\n"),
+      unsubscribe: stop,
+    });
+  } catch {
+    await store.update((doc) => void (doc.subs[id] && delete doc.subs[id].reported[ticker]));
+    return reply(502, { error: "The result email could not be sent." });
+  }
+  return reply(200, { message: "Result mailed." });
 }
 
 async function unsubscribe(id, token, { store }) {
@@ -152,8 +201,9 @@ export async function route({ method, query, body, headers }, deps) {
     return go(`/?alerts=stop&id=${hex(query.get("id"))}&t=${hex(query.get("t"))}`);
   }
   if (method === "POST" && action === "notify") return notify(body, headers.authorization, deps);
-  if (method !== "POST" || (action !== "subscribe" && action !== "unsubscribe")) return reply(404, { error: "unknown request" });
+  if (method !== "POST" || !["subscribe", "unsubscribe", "report"].includes(action)) return reply(404, { error: "unknown request" });
   if (foreign(headers)) return reply(403, { error: "foreign origin" });
+  if (action === "report") return report(body, deps);
   return action === "subscribe" ? subscribe(body, deps) : unsubscribe(body?.id, body?.t, deps);
 }
 
