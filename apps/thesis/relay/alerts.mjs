@@ -50,9 +50,12 @@ async function subscribe(body, { store, mail, now }) {
     // The same answer either way, so the form never tells whether an address is on the list.
     if (asks.length >= MAILS_PER_DAY) return { quiet: true };
     const token = sub?.token ?? randomBytes(24).toString("hex");
-    doc.subs[id] = { email, token, tickers: sub?.tickers ?? [], lastAlert: sub?.lastAlert ?? {}, pending: asked, asks: [...asks, now],
-      keys: sub?.keys ?? [], pendingKey: KEY.test(body.key ?? "") ? hashed(body.key) : null, reported: sub?.reported ?? {} };
-    return { token };
+    // Each request has its own confirmation code, so a link approves only what its own mail described.
+    const code = randomBytes(24).toString("hex");
+    const request = { code, tickers: asked, key: KEY.test(body.key ?? "") ? hashed(body.key) : null };
+    doc.subs[id] = { email, token, tickers: sub?.tickers ?? [], keys: sub?.keys ?? [], lastAlert: sub?.lastAlert ?? {},
+      reported: sub?.reported ?? {}, pending: [...(sub?.pending ?? []), request].slice(-MAILS_PER_DAY), asks: [...asks, now] };
+    return { code };
   });
   if (next.crowded) return reply(429, { error: `${MAX_COMPANIES} companies are already being watched, which is the limit for now. Pick one of those, or try later.` });
   if (next.full) return reply(429, { error: "The sign-up list is full for now." });
@@ -63,7 +66,7 @@ async function subscribe(body, { store, mail, now }) {
       subject: `Confirm price alerts for ${asked.join(", ")}`,
       text: [
         `Someone, hopefully you, asked for an email when the share price of ${asked.join(", ")} moves fast${KEY.test(body.key ?? "") ? ", and with the results of automatic checks" : ""}.`,
-        "", `To start, open: ${link("confirm", id, next.token)}`, "",
+        "", `To start, open: ${link("confirm", id, next.code)}`, "",
         "If this was not you, ignore this mail: nothing more will be sent.",
       ].join("\n"),
     });
@@ -74,17 +77,17 @@ async function subscribe(body, { store, mail, now }) {
   return CHECK_INBOX;
 }
 
-async function confirm(id, token, { store }) {
+async function confirm(id, code, { store }) {
   const ok = await store.update((doc) => {
     const sub = doc.subs[id];
-    if (!sub || !same(sub.token, token)) return false;
+    // Kept after use: mail scanners may open a link before its reader does, and opening it twice changes nothing.
+    const request = sub?.pending.find((p) => same(p.code, code));
+    if (!request) return false;
     // The company limit is applied here, because only confirmed companies are bought. Newest choices come first.
     const all = watched(doc);
-    const fits = sub.pending.filter((t) => all.has(t) || (all.size < MAX_COMPANIES && all.add(t)));
+    const fits = request.tickers.filter((t) => all.has(t) || (all.size < MAX_COMPANIES && all.add(t)));
     sub.tickers = [...new Set([...fits, ...sub.tickers])].slice(0, MAX_PER_ADDRESS);
-    sub.pending = [];
-    if (sub.pendingKey) sub.keys = [...new Set([sub.pendingKey, ...sub.keys])].slice(0, 3);
-    sub.pendingKey = null;
+    if (request.key) sub.keys = [...new Set([request.key, ...sub.keys])].slice(0, 3);
     return sub.tickers.length > 0;
   });
   return go(ok ? "/?alerts=on" : "/?alerts=bad");

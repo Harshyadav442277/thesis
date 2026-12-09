@@ -144,3 +144,18 @@ test("an automatic check's result goes only to a confirmed address, from the bro
   await report();
   assert.equal(s.mails.length, 2);
 });
+
+test("a confirmation link approves only its own request, however many came after it", async () => {
+  const s = setup();
+  const mine = "a".repeat(48);
+  const theirs = "b".repeat(48);
+  const ask = (key, ticker) => s.call("POST", "do=subscribe", { email: "a@example.com", tickers: [ticker], key });
+  const report = (key, ticker) => s.call("POST", "do=report", { email: "a@example.com", key, ticker, counts: { broken: 1 } });
+  await ask(mine, "TSLA");
+  await ask(theirs, "GME");
+  const first = s.linkIn(s.mails[0], "confirm");
+  for (const attempt of [1, 2]) assert.equal((await s.call("GET", first)).location, "/?alerts=on", `opened ${attempt}`);
+  assert.deepEqual((await s.call("GET", "do=watch")).json.watch, ["TSLA"]);
+  assert.equal((await report(theirs, "TSLA")).code, 403);
+  assert.equal((await report(mine, "TSLA")).code, 200);
+});
